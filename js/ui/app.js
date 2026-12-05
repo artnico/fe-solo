@@ -32,6 +32,7 @@ import {
 import {
   calculateCombatStats,
   getGrowthRates,
+  getGrowthRateBreakdown,
   getExpForNextLevel,
   canClassChange,
   canReclassToTier1,
@@ -182,6 +183,16 @@ function renderDungeonSection() {
           const lootNames = d.exclusiveLootIds
             .map(id => WEAPONS[id]?.name || id)
             .join('・');
+          const curTrainingPct = (
+            ((d.trainingChance ?? 0.01) + store.getBlessingBonus('training_boost')) *
+            100
+          ).toFixed(1);
+          const curAwakenPct = (
+            ((d.growthAwakenChance ?? 0.005) + store.getBlessingBonus('growth_awaken_boost')) *
+            100
+          ).toFixed(1);
+          const minG = (d.growthAwakenMin ?? 0.1).toFixed(1);
+          const maxG = (d.growthAwakenMax ?? 0.5).toFixed(1);
           return `
             <div class="cc-option" style="margin-top:8px;">
               <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -194,7 +205,8 @@ function renderDungeonSection() {
               <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">
                 ${escapeHtml(d.description)}<br/>
                 <span style="color:var(--accent-gold);">限定・注目ドロップ: ${escapeHtml(lootNames)}</span><br/>
-                <span style="color:#ff9c9c;">踏破鍛錬率: ${Math.round((d.trainingChance || 0.05) * 100)}%（基礎ステ+1）</span>
+                <span style="color:#ff9c9c;">踏破鍛錬率: ${curTrainingPct}%（基礎ステ+1）</span><br/>
+                <span style="color:#7dd3fc;">潜在覚醒率: ${curAwakenPct}%（各ステ成長率+${minG}〜${maxG}%）</span>
               </div>
             </div>
           `;
@@ -621,11 +633,12 @@ function renderPartyTab() {
     const cls = CLASSES[detailChar.classId];
     const pers = PERSONALITIES[detailChar.personalityId];
     const equips = store.getCharacterEquips(detailChar);
-    const rates = getGrowthRates(
+    const growthBreakdown = getGrowthRateBreakdown(
       detailChar,
       equips.familiar,
       store.getBlessingBonus('growth_boost')
     );
+    const fmtPct = v => (Number.isInteger(v) ? String(v) : v.toFixed(1));
     const combat = calculateCombatStats(detailChar, equips);
     const neededExp = getExpForNextLevel(detailChar.level);
 
@@ -805,6 +818,7 @@ function renderPartyTab() {
           職業: <strong style="color:var(--text-main)">${cls?.name} (Tier ${cls?.tier})</strong> ／
           性格: <strong style="color:var(--text-main)">${pers?.name}</strong>
           ${detailChar.trainingCount ? ` ／ <strong style="color:#ff9c9c;">鍛錬+${detailChar.trainingCount}</strong>` : ''}
+          ${detailChar.growthAwakenCount ? ` ／ <strong style="color:#7dd3fc;">潜在覚醒+${detailChar.growthAwakenCount}</strong>` : ''}
           <div style="margin-top:4px;font-size:11px;">装備武器: <span class="rarity-${combat.weapon.rarity || 'common'}">${escapeHtml(combat.weapon.name)}</span> ／ 使い魔: ${equips.familiar ? `<span class="rarity-${equips.familiar.rarity}">${escapeHtml(equips.familiar.name)}</span>` : 'なし'}</div>
         </div>
 
@@ -812,17 +826,31 @@ function renderPartyTab() {
         ${ccHtml}
         ${treeHtml}
 
-        <div style="font-size:11px;font-weight:700;color:var(--text-muted);margin:10px 0 4px;">基礎ステータス（青字は成長率）</div>
+        <div style="font-size:11px;font-weight:700;color:var(--text-muted);margin:10px 0 4px;">基礎ステータス（青:基礎成長率 / 金:+底上げ分）</div>
         <div class="stat-grid">
-          ${STAT_KEYS.map(k => `
-            <div class="stat-cell">
+          ${STAT_KEYS.map(k => {
+            const gb = growthBreakdown[k];
+            const tipParts = [`基礎 ${fmtPct(gb.base)}%`];
+            if (gb.familiarBonus > 0) tipParts.push(`使い魔 +${fmtPct(gb.familiarBonus)}%`);
+            if (gb.reclassBonus > 0) tipParts.push(`転生 +${fmtPct(gb.reclassBonus)}%`);
+            if (gb.talentBonus > 0) tipParts.push(`才能開花 +${fmtPct(gb.talentBonus)}%`);
+            if (gb.blessingBonus > 0) tipParts.push(`祝福 +${fmtPct(gb.blessingBonus)}%`);
+            if (gb.potentialBonus > 0) tipParts.push(`潜在覚醒 +${fmtPct(gb.potentialBonus)}%`);
+            const tip = `${STAT_LABELS[k]} 合計 ${fmtPct(gb.total)}% (${tipParts.join(' / ')})`;
+            return `
+            <div class="stat-cell" title="${escapeHtml(tip)}">
               <span class="label">${STAT_LABELS[k]}</span>
               <span>
                 <span class="val">${detailChar.baseStats[k]}</span>
-                <span class="growth">(${rates[k]}%)</span>
+                <span class="growth">(${fmtPct(gb.base)}%${
+                  gb.bonus > 0
+                    ? `<span style="color:var(--accent-gold);">+${fmtPct(gb.bonus)}%</span>`
+                    : ''
+                })</span>
               </span>
             </div>
-          `).join('')}
+          `;
+          }).join('')}
         </div>
 
         <div style="font-size:11px;font-weight:700;color:var(--text-muted);margin:10px 0 4px;">戦闘ステータス（二段階計算）</div>
@@ -2084,6 +2112,22 @@ function renderModal() {
     const statsGridHtml = STAT_KEYS.map(k => {
       const g = ev.gains[k] || 0;
       const delayStyle = g > 0 ? `style="--delay: ${250 + gainOrder++ * 300}ms;"` : '';
+      if (ev.isGrowthAwaken) {
+        const totalPotential = (ev.growthBonus?.[k] || 0).toFixed(1);
+        return `
+          <div class="fe-stat-row ${g > 0 ? 'gained' : ''}" ${delayStyle}>
+            <span style="color:var(--text-muted);">${STAT_LABELS[k]}</span>
+            <span class="fe-stat-right">
+              <strong>+${totalPotential}%</strong>
+              ${
+                g > 0
+                  ? `<span class="fe-gain-badge">+${g.toFixed(1)}%</span>`
+                  : `<span class="fe-gain-badge empty">+0%</span>`
+              }
+            </span>
+          </div>
+        `;
+      }
       return `
         <div class="fe-stat-row ${g > 0 ? 'gained' : ''}" ${delayStyle}>
           <span style="color:var(--text-muted);">${STAT_LABELS[k]}</span>
@@ -2099,8 +2143,14 @@ function renderModal() {
       `;
     }).join('');
 
-    const bannerText = ev.isTraining ? '🔥 極限鍛錬！ 🔥' : '★ LEVEL UP! ★';
-    const levelText = ev.isTraining
+    const bannerText = ev.isGrowthAwaken
+      ? '🌟 潜在覚醒！ 🌟'
+      : ev.isTraining
+      ? '🔥 極限鍛錬！ 🔥'
+      : '★ LEVEL UP! ★';
+    const levelText = ev.isGrowthAwaken
+      ? `成長率永続UP（覚醒計 ${ev.awakenCount}回）`
+      : ev.isTraining
       ? `Lv.${ev.newLevel}（鍛錬計 ${ev.trainingCount}回）`
       : `Lv.${ev.oldLevel} → Lv.${ev.newLevel}`;
 

@@ -55,6 +55,8 @@ export function createCharacter({
     level: 1,
     exp: 0,
     baseStats,
+    growthBonus: {},
+    growthAwakenCount: 0,
     equippedWeaponUid,
     equippedArmorUid,
     equippedAccessoryUid,
@@ -62,34 +64,60 @@ export function createCharacter({
   };
 }
 
+const round1 = n => Math.round(n * 10) / 10;
+
 /**
- * キャラクターの成長率(%)を計算
- * 最低5%保証
+ * キャラクターの成長率内訳(%)を計算（基礎成長率と底上げ分を分離）
+ * 基礎成長率は最低5%保証
  */
-export function getGrowthRates(character, familiar = null, extraGrowthPct = 0) {
+export function getGrowthRateBreakdown(character, familiar = null, extraGrowthPct = 0) {
   const race = RACES[character.raceId];
   const cls = CLASSES[character.classId];
   const personality = PERSONALITIES[character.personalityId];
   const reclassBonus = Math.min(20, (character.reclassCount || 0) * 2);
   const talentBonus = Math.min(10, character.talentCount || 0);
 
-  const rates = {};
+  const breakdown = {};
   for (const key of STAT_KEYS) {
-    const raw =
+    const baseRaw =
       (race?.growthRates[key] || 0) +
       (cls?.growthMod[key] || 0) +
-      (personality?.growthMod[key] || 0) +
-      (familiar?.growthBonus?.[key] || 0) +
-      reclassBonus +
-      talentBonus +
-      (extraGrowthPct || 0);
-    rates[key] = Math.max(5, raw);
+      (personality?.growthMod[key] || 0);
+    const base = Math.max(5, round1(baseRaw));
+    const familiarBonus = round1(familiar?.growthBonus?.[key] || 0);
+    const blessingBonus = round1(extraGrowthPct || 0);
+    const potentialBonus = round1(character.growthBonus?.[key] || 0);
+    const bonus = round1(familiarBonus + reclassBonus + talentBonus + blessingBonus + potentialBonus);
+    const total = round1(base + bonus);
+    breakdown[key] = {
+      base,
+      bonus,
+      total,
+      familiarBonus,
+      reclassBonus,
+      talentBonus,
+      blessingBonus,
+      potentialBonus
+    };
+  }
+  return breakdown;
+}
+
+/**
+ * キャラクターの成長率(%)を計算
+ * 最低5%保証
+ */
+export function getGrowthRates(character, familiar = null, extraGrowthPct = 0) {
+  const breakdown = getGrowthRateBreakdown(character, familiar, extraGrowthPct);
+  const rates = {};
+  for (const key of STAT_KEYS) {
+    rates[key] = breakdown[key].total;
   }
   return rates;
 }
 
 /**
- * FE式確率成長によるレベルアップ処理
+ * FE式確率成長によるレベルアップ処理（100%/200%/300%超えの複数成長対応）
  */
 export function levelUpCharacter(character, familiar = null, extraGrowthPct = 0) {
   const cls = CLASSES[character.classId];
@@ -104,17 +132,9 @@ export function levelUpCharacter(character, familiar = null, extraGrowthPct = 0)
 
   for (const key of STAT_KEYS) {
     const rate = rates[key];
-    let gain = 0;
-    if (rate >= 100) {
-      gain += 1;
-      if (Math.random() * 100 < rate - 100) {
-        gain += 1;
-      }
-    } else {
-      if (Math.random() * 100 < rate) {
-        gain += 1;
-      }
-    }
+    const guaranteed = Math.floor(rate / 100);
+    const remainder = rate - guaranteed * 100;
+    const gain = guaranteed + (Math.random() * 100 < remainder ? 1 : 0);
     if (gain > 0) {
       character.baseStats[key] += gain;
       gains[key] = gain;

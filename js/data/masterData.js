@@ -1761,6 +1761,9 @@ export const DUNGEONS = [
     stepsPerFloor: 4,
     rarityBonus: 0.1,
     trainingChance: 0.01,
+    growthAwakenChance: 0.005,
+    growthAwakenMin: 0.1,
+    growthAwakenMax: 0.2,
     description: '静かな草原の地下に広がる湿った洞窟。初心者向けの最初のダンジョン。',
     normalEncounters: [
       ['slime', 'acid_slime'],
@@ -1783,6 +1786,9 @@ export const DUNGEONS = [
     stepsPerFloor: 5,
     rarityBonus: 0.25,
     trainingChance: 0.01,
+    growthAwakenChance: 0.006,
+    growthAwakenMin: 0.1,
+    growthAwakenMax: 0.3,
     description: 'ゴブリンたちが占拠する古い砦。階層ボスから限定武器「妖魔殺しの剛剣」が狙える。',
     normalEncounters: [
       ['goblin', 'goblin'],
@@ -1807,6 +1813,9 @@ export const DUNGEONS = [
     stepsPerFloor: 5,
     rarityBonus: 0.35,
     trainingChance: 0.01,
+    growthAwakenChance: 0.008,
+    growthAwakenMin: 0.2,
+    growthAwakenMax: 0.4,
     description: '霧の深い森の奥に忘れられた古社。Tier 2 育成中の腕試しに最適。',
     normalEncounters: [
       ['wolf', 'cursed_fox'],
@@ -1831,6 +1840,9 @@ export const DUNGEONS = [
     stepsPerFloor: 6,
     rarityBonus: 0.55,
     trainingChance: 0.01,
+    growthAwakenChance: 0.01,
+    growthAwakenMin: 0.2,
+    growthAwakenMax: 0.5,
     description: '骸骨騎士とリッチが統べる禁断の地下迷宮。強力な限定装備と「転職の証」が高確率でドロップ。',
     normalEncounters: [
       ['skeleton_knight', 'wraith'],
@@ -1855,6 +1867,9 @@ export const DUNGEONS = [
     stepsPerFloor: 6,
     rarityBonus: 0.8,
     trainingChance: 0.01,
+    growthAwakenChance: 0.012,
+    growthAwakenMin: 0.3,
+    growthAwakenMax: 0.6,
     description: '竜の峰の頂に隠された竜族の聖域。Tier 4 クラスの強敵が立ち塞がる。',
     normalEncounters: [
       ['crimson_hatchling', 'wyvern'],
@@ -1878,6 +1893,9 @@ export const DUNGEONS = [
     stepsPerFloor: 7,
     rarityBonus: 1.0,
     trainingChance: 0.01,
+    growthAwakenChance: 0.015,
+    growthAwakenMin: 0.4,
+    growthAwakenMax: 0.8,
     description: '深淵竜バハムートが眠る竜の聖域。伝説・神話級装備と「英雄の証」が狙える。',
     normalEncounters: [
       ['abyss_sentinel', 'dragon_knight'],
@@ -1901,6 +1919,9 @@ export const DUNGEONS = [
     stepsPerFloor: 7,
     rarityBonus: 1.4,
     trainingChance: 0.015,
+    growthAwakenChance: 0.018,
+    growthAwakenMin: 0.5,
+    growthAwakenMax: 0.9,
     description: '虚無皇帝ゼノスが支配する深層迷宮。神話級装備と隠し職向けの極限育成に挑める。',
     normalEncounters: [
       ['chaos_knight', 'abyss_sentinel'],
@@ -1924,6 +1945,9 @@ export const DUNGEONS = [
     stepsPerFloor: 8,
     rarityBonus: 1.8,
     trainingChance: 0.02,
+    growthAwakenChance: 0.02,
+    growthAwakenMin: 0.6,
+    growthAwakenMax: 1.0,
     description: '原初神アストラルが待ち受ける真の最終ダンジョン。最上級の神話武具と英雄の証が眠る。',
     normalEncounters: [
       ['astral_valkyrie', 'chaos_knight'],
@@ -2366,6 +2390,16 @@ export const STAR_BLESSINGS = [
     perLevel: 0.002,
     unit: 'chance',
     formatEffect: lv => `踏破時ステ+1確率 +${(lv * 0.2).toFixed(1)}%`
+  },
+  {
+    id: 'growth_awaken_boost',
+    name: '潜在覚醒の加護（成長率育成）',
+    maxLevel: 15,
+    baseCost: 8,
+    costStep: 5,
+    perLevel: 0.005,
+    unit: 'chance',
+    formatEffect: lv => `踏破時の成長率UP発生率 +${(lv * 0.5).toFixed(1)}%`
   },
   {
     id: 'exp_gold_boost',

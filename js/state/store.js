@@ -206,6 +206,12 @@ function migrateState(parsed) {
     if (!Array.isArray(char.classHistory)) {
       char.classHistory = [char.classId];
     }
+    if (!char.growthBonus || typeof char.growthBonus !== 'object') {
+      char.growthBonus = {};
+    }
+    if (char.growthAwakenCount === undefined) {
+      char.growthAwakenCount = 0;
+    }
   }
   if (!parsed.stats) parsed.stats = { totalBattles: 0, victories: 0 };
   if (parsed.stats.totalKills === undefined) parsed.stats.totalKills = 0;
@@ -435,6 +441,44 @@ class GameStore {
       this.save();
     }
     return { messages, trainingEvents };
+  }
+
+  /**
+   * ダンジョン完全踏破時の潜在覚醒判定（ランダムな1ステータスの成長率が永続上昇）
+   */
+  applyDungeonGrowthAwaken(chance = 0.005, minGain = 0.1, maxGain = 0.5) {
+    const messages = [];
+    const awakenEvents = [];
+    const party = this.getPartyCharacters();
+
+    for (const char of party) {
+      if (Math.random() < chance) {
+        const key = STAT_KEYS[Math.floor(Math.random() * STAT_KEYS.length)];
+        const steps = Math.max(0, Math.round((maxGain - minGain) * 10));
+        const gain = Math.round((minGain + Math.floor(Math.random() * (steps + 1)) * 0.1) * 10) / 10;
+        if (!char.growthBonus) char.growthBonus = {};
+        char.growthBonus[key] = Math.round(((char.growthBonus[key] || 0) + gain) * 10) / 10;
+        char.growthAwakenCount = (char.growthAwakenCount || 0) + 1;
+        messages.push(
+          `🌟 潜在覚醒！ ${char.name} の [${STAT_LABELS[key]}] 成長率が +${gain.toFixed(1)}% 永続上昇！（累計 +${char.growthBonus[key].toFixed(1)}%）`
+        );
+        awakenEvents.push({
+          isGrowthAwaken: true,
+          charName: char.name,
+          className: CLASSES[char.classId]?.name || '',
+          oldLevel: char.level,
+          newLevel: char.level,
+          awakenCount: char.growthAwakenCount,
+          growthBonus: { ...char.growthBonus },
+          gains: { [key]: gain }
+        });
+      }
+    }
+
+    if (awakenEvents.length > 0) {
+      this.save();
+    }
+    return { messages, awakenEvents };
   }
 
   setSetting(key, value) {

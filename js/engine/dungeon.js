@@ -374,11 +374,19 @@ export class DungeonController {
       const trainingChance = (dungeon?.trainingChance ?? 0.01) + store.getBlessingBonus('training_boost');
       const training = store.applyDungeonTraining(trainingChance);
       allMsgs.push(...training.messages);
+      const awakenChance =
+        (dungeon?.growthAwakenChance ?? 0.005) + store.getBlessingBonus('growth_awaken_boost');
+      const awaken = store.applyDungeonGrowthAwaken(
+        awakenChance,
+        dungeon?.growthAwakenMin ?? 0.1,
+        dungeon?.growthAwakenMax ?? 0.5
+      );
+      allMsgs.push(...awaken.messages);
       const clearStoneMap = { goblin_fort: 2, abyss_catacomb: 4, eternal_abyss: 8 };
       const clearStones = clearStoneMap[dungeon?.id] || 2;
       store.addStarStones(clearStones);
       allMsgs.push(`💠 ダンジョン踏破報酬：星屑の輝石×${clearStones} を獲得！`);
-      allEvents.push(...training.trainingEvents);
+      allEvents.push(...training.trainingEvents, ...awaken.awakenEvents);
     }
 
     this.run = null;
