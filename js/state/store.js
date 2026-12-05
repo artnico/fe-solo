@@ -379,7 +379,7 @@ class GameStore {
     for (const char of party) {
       const fam = this.getEquipByUid('familiar', char.equippedFamiliarUid);
       char.exp += earnedExp;
-      let needed = getExpForNextLevel(char.level);
+      let needed = getExpForNextLevel(char.level, char.raceId);
       while (char.exp >= needed) {
         char.exp -= needed;
         const oldLevel = char.level;
@@ -400,7 +400,7 @@ class GameStore {
           baseStats: { ...char.baseStats },
           gains
         });
-        needed = getExpForNextLevel(char.level);
+        needed = getExpForNextLevel(char.level, char.raceId);
       }
     }
 

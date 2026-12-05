@@ -34,6 +34,7 @@ import {
   getGrowthRates,
   getGrowthRateBreakdown,
   getExpForNextLevel,
+  getCharacterMaxLevel,
   canClassChange,
   canReclassToTier1,
   getActiveSkillActivationChance,
@@ -640,7 +641,8 @@ function renderPartyTab() {
     );
     const fmtPct = v => (Number.isInteger(v) ? String(v) : v.toFixed(1));
     const combat = calculateCombatStats(detailChar, equips);
-    const neededExp = getExpForNextLevel(detailChar.level);
+    const neededExp = getExpForNextLevel(detailChar.level, detailChar.raceId);
+    const detailMaxLv = getCharacterMaxLevel(detailChar);
 
     const thresholds = [];
     if (combat.thresholds.strTier > 0) thresholds.push(`力閾値: 物攻+${combat.thresholds.strTier * 5}%`);
@@ -675,7 +677,7 @@ function renderPartyTab() {
               <div style="display:flex;justify-content:space-between;align-items:center;">
                 <div>
                   <strong>${escapeHtml(nextCls.name)}</strong>
-                  <span style="font-size:10px;color:var(--accent-blue);margin-left:4px;">Tier ${nextCls.tier} (上限Lv.${nextCls.maxLevel})</span>
+                  <span style="font-size:10px;color:var(--accent-blue);margin-left:4px;">Tier ${nextCls.tier} (上限Lv.${getCharacterMaxLevel(nextId, detailChar.raceId)})</span>
                   ${nextCls.hiddenUnlock ? `<span style="font-size:10px;color:var(--accent-gold);margin-left:4px;">[隠し職]</span>` : ''}
                   ${isLineageUnlock ? `<span style="font-size:10px;color:#8be9a8;margin-left:4px;">[系統習得解禁]</span>` : ''}
                 </div>
@@ -697,7 +699,7 @@ function renderPartyTab() {
       ccHtml = `
         <div class="cc-card">
           <div style="font-size:12px;font-weight:700;color:var(--accent-gold);">
-            🌟 クラスチェンジ（現在 Tier ${cls.tier} / 上限Lv.${cls.maxLevel}）
+            🌟 クラスチェンジ（現在 Tier ${cls.tier} / 上限Lv.${detailMaxLv}）
           </div>
           ${optionsHtml}
         </div>
@@ -726,12 +728,25 @@ function renderPartyTab() {
       })
       .join('');
 
+    const raceTraitHtml = race?.traitName
+      ? `
+        <div class="skill-item">
+          <span class="skill-tag passive" style="border-color:var(--accent-blue);color:var(--accent-blue);">種族特性</span>
+          <div style="flex:1;min-width:0;">
+            <strong style="font-size:12px;color:var(--accent-blue);">${escapeHtml(race.traitName)}</strong>
+            <div class="skill-desc">${escapeHtml(race.traitDescription || '')}</div>
+          </div>
+        </div>
+      `
+      : '';
+
     const skillsHtml = `
       <div class="skill-box">
         <div class="skill-item">
           <span class="skill-tag passive">パッシブ</span>
           <span class="skill-desc">${escapeHtml(cls?.passiveDescription || 'なし')}</span>
         </div>
+        ${raceTraitHtml}
         ${raceSkillsHtml}
         ${
           activeSkill
@@ -810,7 +825,7 @@ function renderPartyTab() {
     detailHtml = `
       <section class="card">
         <div class="card-title">
-          <span>${escapeHtml(detailChar.name)}（Lv.${detailChar.level} / ${cls?.maxLevel || 10}）</span>
+          <span>${escapeHtml(detailChar.name)}（Lv.${detailChar.level} / ${detailMaxLv}）</span>
           <span style="font-size:11px;color:var(--text-muted)">EXP ${detailChar.exp}/${neededExp}</span>
         </div>
         <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">
@@ -1291,6 +1306,11 @@ function renderTavernTab() {
         <div class="preview-box" style="margin-top:4px;">
           ${escapeHtml(race.description)}
           ${
+            race.traitName
+              ? `<div style="margin-top:4px;font-size:11px;color:var(--accent-blue);"><strong>種族特性「${escapeHtml(race.traitName)}」:</strong> ${escapeHtml(race.traitDescription || '')}</div>`
+              : ''
+          }
+          ${
             Array.isArray(race.raceSkills)
               ? `<div style="margin-top:4px;border-top:1px solid rgba(255,255,255,0.08);padding-top:4px;">
                   <span style="color:var(--accent-gold);font-weight:700;">種族スキル:</span><br/>
@@ -1684,9 +1704,10 @@ function bindMainEvents() {
         store.getPartyCharacters()[0];
       if (!targetChar) return;
       const targetName = CLASSES[targetClassId]?.name || targetClassId;
+      const keepPct = Math.round((RACES[targetChar.raceId]?.reclassKeepRatio || 0.8) * 100);
       if (
         !confirm(
-          `${targetChar.name} を初期職業「${targetName}」へ転職させますか？\n※ 現在の基礎ステータスの80%を引き継いで Lv.1 に戻り、転生ボーナス（全成長率+2%）を獲得します（職歴は記録されます）。`
+          `${targetChar.name} を初期職業「${targetName}」へ転職させますか？\n※ 現在の基礎ステータスの${keepPct}%を引き継いで Lv.1 に戻り、転生ボーナス（全成長率+2%）を獲得します（職歴は記録されます）。`
         )
       ) {
         return;

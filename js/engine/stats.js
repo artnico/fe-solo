@@ -14,10 +14,34 @@ import {
 import { getWeaponTraitEffects } from './loot.js';
 
 /**
- * 次のレベルに必要な経験値
+ * 次のレベルに必要な経験値（種族ごとの必要EXP補正を反映）
  */
-export function getExpForNextLevel(level) {
-  return level * 70 + level * level * 10;
+export function getExpForNextLevel(level, raceId = null) {
+  const base = level * 70 + level * level * 10;
+  const mult = raceId ? RACES[raceId]?.expMult || 1 : 1;
+  return Math.max(10, Math.round(base * mult));
+}
+
+/**
+ * キャラクターの実際の最大レベルを計算（最終職は種族ごとのLv上限補正を適用）
+ */
+export function getCharacterMaxLevel(characterOrClassId, raceId = null) {
+  const classId =
+    typeof characterOrClassId === 'object' && characterOrClassId !== null
+      ? characterOrClassId.classId
+      : characterOrClassId;
+  const resolvedRaceId =
+    raceId ||
+    (typeof characterOrClassId === 'object' && characterOrClassId !== null
+      ? characterOrClassId.raceId
+      : null);
+  const cls = CLASSES[classId];
+  const baseMax = cls?.maxLevel || 10;
+  if (baseMax >= 100) {
+    const raceBonus = RACES[resolvedRaceId]?.maxLevelBonus || 0;
+    return Math.max(50, baseMax + raceBonus);
+  }
+  return baseMax;
 }
 
 /**
@@ -84,7 +108,8 @@ export function getGrowthRateBreakdown(character, familiar = null, extraGrowthPc
       (cls?.growthMod[key] || 0) +
       (personality?.growthMod[key] || 0);
     const base = Math.max(5, round1(baseRaw));
-    const familiarBonus = round1(familiar?.growthBonus?.[key] || 0);
+    const famMult = race?.familiarBonusMult || 1;
+    const familiarBonus = round1((familiar?.growthBonus?.[key] || 0) * famMult);
     const blessingBonus = round1(extraGrowthPct || 0);
     const potentialBonus = round1(character.growthBonus?.[key] || 0);
     const bonus = round1(familiarBonus + reclassBonus + talentBonus + blessingBonus + potentialBonus);
@@ -120,8 +145,7 @@ export function getGrowthRates(character, familiar = null, extraGrowthPct = 0) {
  * FE式確率成長によるレベルアップ処理（100%/200%/300%超えの複数成長対応）
  */
 export function levelUpCharacter(character, familiar = null, extraGrowthPct = 0) {
-  const cls = CLASSES[character.classId];
-  const maxLv = cls?.maxLevel || 10;
+  const maxLv = getCharacterMaxLevel(character);
   if (character.level >= maxLv) {
     return null;
   }
@@ -289,8 +313,9 @@ export function applyReclassToTier1(character, targetClassId) {
     character.classHistory.push(character.classId);
   }
 
+  const keepRatio = RACES[character.raceId]?.reclassKeepRatio || 0.8;
   for (const key of STAT_KEYS) {
-    character.baseStats[key] = Math.max(1, Math.floor((character.baseStats[key] || 1) * 0.8));
+    character.baseStats[key] = Math.max(1, Math.floor((character.baseStats[key] || 1) * keepRatio));
   }
 
   character.reclassCount = (character.reclassCount || 0) + 1;
@@ -338,9 +363,13 @@ export function getRaceSkillEffects(character) {
  */
 export function calculateCombatStats(character, equipArg = null) {
   const s = character.baseStats;
+  const race = RACES[character.raceId] || {};
   const cls = CLASSES[character.classId] || {};
   const passives = cls.passives || {};
   const raceFx = getRaceSkillEffects(character);
+  const equipMult = race.equipStatMult || 1;
+  const famMult = race.familiarBonusMult || 1;
+  const extraTier = race.thresholdBonusTier || 0;
 
   let weapon = null;
   let armor = null;
@@ -359,6 +388,7 @@ export function calculateCombatStats(character, equipArg = null) {
     weapon = equipArg;
   }
 
+  const isUnarmed = !weapon;
   weapon = weapon || {
     name: '素手',
     type: 'sword',
@@ -371,41 +401,52 @@ export function calculateCombatStats(character, equipArg = null) {
   };
   const weaponType = WEAPON_TYPES[weapon.type] || WEAPON_TYPES.sword;
   const traitFx = getWeaponTraitEffects([weapon, armor, accessory, familiar]);
-  const famBonus = familiar?.combatBonus || {};
+  const rawFamBonus = familiar?.combatBonus || {};
+  const famBonus = {};
+  for (const [k, v] of Object.entries(rawFamBonus)) {
+    famBonus[k] = typeof v === 'number' ? Math.round(v * famMult) : v;
+  }
 
-  // 閾値ボーナスの計算
-  const strTier = Math.floor(s.str / 20);
-  const magTier = Math.floor(s.mag / 20);
-  const defTier = Math.floor(s.def / 20);
-  const resTier = Math.floor(s.res / 20);
-  const spdTier = Math.floor(s.spd / 25);
-  const sklTier = Math.floor(s.skl / 20);
+  const wpnAtk = isUnarmed ? weapon.atk || 0 : Math.round((weapon.atk || 0) * equipMult);
+  const wpnMag = isUnarmed ? weapon.mag || 0 : Math.round((weapon.mag || 0) * equipMult);
+  const armHp = armor?.hp ? Math.round(armor.hp * equipMult) : 0;
+  const armMp = armor?.mp ? Math.round(armor.mp * equipMult) : 0;
+  const armDef = armor?.def ? Math.round(armor.def * equipMult) : 0;
+  const armRes = armor?.res ? Math.round(armor.res * equipMult) : 0;
+
+  // 閾値ボーナスの計算（竜人は固有特性で+1段階）
+  const strTier = Math.floor(s.str / 20) + extraTier;
+  const magTier = Math.floor(s.mag / 20) + extraTier;
+  const defTier = Math.floor(s.def / 20) + extraTier;
+  const resTier = Math.floor(s.res / 20) + extraTier;
+  const spdTier = Math.floor(s.spd / 25) + extraTier;
+  const sklTier = Math.floor(s.skl / 20) + extraTier;
 
   const physPenThreshold = s.skl >= 40 ? 5 + Math.floor((s.skl - 40) / 20) * 5 : 0;
   const magPenThreshold = s.mag >= 40 ? 5 + Math.floor((s.mag - 40) / 20) * 5 : 0;
   const counterThreshold = s.skl >= 60 ? 10 : s.skl >= 30 ? 5 : 0;
 
   const maxHp = Math.round(
-    (s.hp * 5 + (armor?.hp || 0) + (accessory?.hp || 0) + (famBonus.hp || 0) + traitFx.hpBonus) *
+    (s.hp * 5 + armHp + (accessory?.hp || 0) + (famBonus.hp || 0) + traitFx.hpBonus) *
       (1 + (raceFx.hpPct || 0) / 100)
   );
   const maxMp = Math.round(
-    (s.mp * 2 + (armor?.mp || 0) + (accessory?.mp || 0) + (famBonus.mp || 0) + traitFx.mpBonus) *
+    (s.mp * 2 + armMp + (accessory?.mp || 0) + (famBonus.mp || 0) + traitFx.mpBonus) *
       (1 + (raceFx.mpPct || 0) / 100)
   );
   const physAtk = Math.round(
-    (s.str * 2.0 + (weapon.atk || 0) + (accessory?.atk || 0) + (famBonus.atk || 0) + traitFx.atkBonus) *
+    (s.str * 2.0 + wpnAtk + (accessory?.atk || 0) + (famBonus.atk || 0) + traitFx.atkBonus) *
       (1 + strTier * 0.05 + (raceFx.atkPct || 0) / 100)
   );
   const magAtk = Math.round(
-    (s.mag * 2.0 + (weapon.mag || 0) + (accessory?.mag || 0) + (famBonus.mag || 0) + traitFx.magBonus) *
+    (s.mag * 2.0 + wpnMag + (accessory?.mag || 0) + (famBonus.mag || 0) + traitFx.magBonus) *
       (1 + magTier * 0.05 + (raceFx.magPct || 0) / 100)
   );
   const physDef = Math.round(
-    s.def * 1.5 + (armor?.def || 0) + (accessory?.def || 0) + (famBonus.def || 0) + traitFx.defBonus + (raceFx.defBonus || 0)
+    s.def * 1.5 + armDef + (accessory?.def || 0) + (famBonus.def || 0) + traitFx.defBonus + (raceFx.defBonus || 0)
   );
   const magDef = Math.round(
-    s.res * 1.5 + (armor?.res || 0) + (accessory?.res || 0) + (famBonus.res || 0) + traitFx.resBonus + (raceFx.resBonus || 0)
+    s.res * 1.5 + armRes + (accessory?.res || 0) + (famBonus.res || 0) + traitFx.resBonus + (raceFx.resBonus || 0)
   );
 
   const physDmgReductionPct = defTier * 3 + (passives.physDmgRedBonus || 0) + (famBonus.physDmgRed || 0) + traitFx.physDmgRedBonus + (raceFx.physDmgRedBonus || 0);
@@ -457,7 +498,8 @@ export function calculateCombatStats(character, equipArg = null) {
       (accessory?.dropBonus || 0) +
       (famBonus.dropBonus || 0) +
       traitFx.dropBonus +
-      (raceFx.dropRateBonus || 0)
+      (raceFx.dropRateBonus || 0) +
+      (race.innateDropBonus || 0)
   );
 
   const initiativeBonus =
@@ -467,7 +509,10 @@ export function calculateCombatStats(character, equipArg = null) {
     traitFx.initiativeBonus +
     (raceFx.initiativeBonus || 0);
 
-  const skillChanceBonus = (familiar?.skillChanceBonus || 0) + traitFx.skillChanceBonus + (raceFx.skillChanceBonus || 0);
+  const skillChanceBonus =
+    Math.round((familiar?.skillChanceBonus || 0) * famMult) +
+    traitFx.skillChanceBonus +
+    (raceFx.skillChanceBonus || 0);
   const hateBonus = (passives.hateBonus || 0) + (raceFx.hateBonus || 0);
 
   const attackElement = resolveAttackElement(weapon, traitFx);
@@ -495,6 +540,8 @@ export function calculateCombatStats(character, equipArg = null) {
     skillChanceBonus,
     hateBonus,
     raceFx,
+    statusResistBonus: race.statusResistBonus || 0,
+    firstTurnDmgPct: race.firstTurnDmgPct || 0,
     lifestealPct: traitFx.lifestealPct + (raceFx.lifestealPct || 0),
     attackElement,
     weapon,

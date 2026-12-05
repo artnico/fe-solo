@@ -69,11 +69,12 @@ function createUnitFromCharacter(char, index, weaponInstance, options = {}) {
     activeSkill: getClassActiveSkill(char.classId),
     hate: Math.max(5, hate),
     element: combat.attackElement || 'none',
-    statusResist: 0,
+    statusResist: combat.statusResistBonus || 0,
     isBoss: false,
     statuses: {},
     isDefending: false,
-    gutsUsed: false
+    gutsUsed: false,
+    firstHitUsed: false
   };
 }
 
@@ -350,6 +351,24 @@ function processRoundEndStatuses(session) {
       }
     }
   }
+
+  // 精霊族Lv.110「永遠の星海」: ラウンド終了時味方全体MP回復
+  const partyMpRegen = session.allies
+    .filter(a => a.hp > 0 && a.combat?.raceFx?.spiritPartyMpRegen)
+    .reduce((max, a) => Math.max(max, a.combat.raceFx.spiritPartyMpRegen), 0);
+  if (partyMpRegen > 0) {
+    for (const ally of session.allies) {
+      if (ally.hp <= 0 || ally.mp >= ally.maxMp) continue;
+      const before = ally.mp;
+      ally.mp = Math.min(ally.maxMp, ally.mp + partyMpRegen);
+      if (ally.mp > before) {
+        session.logs.push({
+          type: 'heal',
+          text: `🌌 永遠の星海により ${ally.name}のMPが ${ally.mp - before} 回復！`
+        });
+      }
+    }
+  }
 }
 
 function pickWeightedTarget(candidates) {
@@ -478,14 +497,30 @@ function executeSingleAttack(session, actor, target, dmgScale = 1.0, label = '',
 
   baseDmg *= dmgScale;
 
-  // 人間Lv.20「適応力」: 味方にHP50%以下がいると与ダメ+15%
+  // 獣人固有「野性の早熟」: 1ターン目与ダメUP
+  if (session.round === 1 && actor.combat?.firstTurnDmgPct) {
+    baseDmg *= 1 + actor.combat.firstTurnDmgPct / 100;
+  }
+  // ドワーフLv.105「神鍛の境地」: 反撃ダメージUP
+  if (options.isCounter && actor.combat?.raceFx?.counterDmgPct) {
+    baseDmg *= 1 + actor.combat.raceFx.counterDmgPct / 100;
+  }
+  // 竜人Lv.120「古竜王覚醒」: 味方全体の与ダメUP
+  const atkTeam = actor.side === 'ally' ? session.allies : session.enemies;
+  const partyAuraPct = atkTeam
+    .filter(u => u.hp > 0 && u.combat?.raceFx?.dragonPartyAuraPct)
+    .reduce((max, u) => Math.max(max, u.combat.raceFx.dragonPartyAuraPct), 0);
+  if (partyAuraPct > 0) {
+    baseDmg *= 1 + partyAuraPct / 100;
+  }
+  // 人間Lv.50「適応力」: 味方にHP50%以下がいると与ダメ+15%
   if (actor.combat?.raceFx?.humanAdapt) {
     const friends = actor.side === 'ally' ? session.allies : session.enemies;
     if (friends.some(f => f.hp > 0 && f.hp <= f.maxHp * 0.5)) {
       baseDmg *= 1.15;
     }
   }
-  // 獣人Lv.50「獣王の咆哮」: 自身のHP50%以下で与ダメ+25%
+  // 獣人Lv.95「獣王の咆哮」: 自身のHP50%以下で与ダメ+25%
   if (actor.combat?.raceFx?.beastFrenzy && actor.hp <= actor.maxHp * 0.5) {
     baseDmg *= 1.25;
   }
@@ -511,6 +546,14 @@ function executeSingleAttack(session, actor, target, dmgScale = 1.0, label = '',
   }
 
   baseDmg *= 0.92 + Math.random() * 0.16;
+
+  // エルフLv.110「星詠みの神域」: 毎戦初回被ダメ50%軽減
+  let firstHitTag = '';
+  if (target.combat?.raceFx?.firstHitHalf && !target.firstHitUsed) {
+    baseDmg *= 0.5;
+    target.firstHitUsed = true;
+    firstHitTag = ' 【星詠みの神域:半減】';
+  }
 
   const finalDmg = Math.max(1, Math.round(baseDmg));
   target.hp = Math.max(0, target.hp - finalDmg);
@@ -549,7 +592,7 @@ function executeSingleAttack(session, actor, target, dmgScale = 1.0, label = '',
 
   session.logs.push({
     type: isCrit ? 'crit' : actor.side === 'ally' ? 'ally-atk' : 'enemy-atk',
-    text: `${actor.name}の${label}攻撃！ ${target.name}に ${finalDmg} ダメージ${elemTag}${critTag}${defTag}${drainText}${gutsTag}${koTag}`
+    text: `${actor.name}の${label}攻撃！ ${target.name}に ${finalDmg} ダメージ${elemTag}${critTag}${defTag}${firstHitTag}${drainText}${gutsTag}${koTag}`
   });
 
   if (target.hp > 0 && actor.element && actor.element !== 'none') {
@@ -940,7 +983,7 @@ export function stepBattle(session) {
         target.combat.counterRatePct > 0 &&
         Math.random() * 100 < target.combat.counterRatePct
       ) {
-        executeSingleAttack(session, target, actor, 0.8, '反撃');
+        executeSingleAttack(session, target, actor, 0.8, '反撃', { isCounter: true });
       }
     }
   }

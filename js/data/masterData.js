@@ -63,78 +63,114 @@ export const STATUS_EFFECTS = {
   knockback: { id: 'knockback', name: '後退', baseChance: 20, duration: 2 }
 };
 
-// 2. 種族データ（4種）
+// 2. 種族データ（6種）
 export const RACES = {
   human: {
     id: 'human',
     name: '人間',
     description: 'すべてが平均的。魅力と幸運がやや高く扱いやすい万能型。',
+    maxLevelBonus: 0,
+    expMult: 0.85,
+    reclassKeepRatio: 0.85,
+    traitName: '順応の才能',
+    traitDescription: '最終上限Lv.100 / 必要EXP -15% / 転生時基礎ステ85%引き継ぎ',
     baseStats: { hp: 10, mp: 5, str: 6, mag: 5, skl: 6, spd: 6, lck: 7, def: 5, res: 5, cha: 8 },
     growthRates: { hp: 60, mp: 40, str: 45, mag: 40, skl: 45, spd: 45, lck: 50, def: 40, res: 40, cha: 55 },
     raceSkills: [
-      { unlockLv: 5, name: '開拓者の勘', description: 'ドロップ率+10% / 命中+5%', effects: { dropRateBonus: 10, hitBonus: 5 } },
-      { unlockLv: 20, name: '適応力', description: 'スキル発動+8% / 追撃+5% / 味方HP50%以下で与ダメ+15%', effects: { skillChanceBonus: 8, followUpBonus: 5, humanAdapt: true } },
-      { unlockLv: 50, name: '英雄の資質', description: '物攻・魔攻+12% / 会心+10% / 1戦1回HP1で耐える(不屈)', effects: { atkPct: 12, magPct: 12, critBonus: 10, guts: true } }
+      { unlockLv: 25, name: '開拓者の勘', description: 'ドロップ率+12% / 命中+8% / 先制+5', effects: { dropRateBonus: 12, hitBonus: 8, initiativeBonus: 5 } },
+      { unlockLv: 50, name: '適応力', description: 'スキル発動+10% / 追撃+8% / 味方HP50%以下で与ダメ+15%', effects: { skillChanceBonus: 10, followUpBonus: 8, humanAdapt: true } },
+      { unlockLv: 100, name: '英雄の資質', description: '物攻・魔攻+18% / 会心+12% / 1戦1回HP1で耐える(不屈)', effects: { atkPct: 18, magPct: 18, critBonus: 12, guts: true } }
     ]
   },
   elf: {
     id: 'elf',
     name: 'エルフ',
     description: '魔力・技・速さに優れる。物理耐久（HP・守備）が低い。',
+    maxLevelBonus: 10,
+    expMult: 1.10,
+    statusResistBonus: 20,
+    traitName: '悠久の感性',
+    traitDescription: '最終上限Lv.110 / 必要EXP +10% / 状態異常耐性+20%',
     baseStats: { hp: 8, mp: 8, str: 4, mag: 8, skl: 8, spd: 8, lck: 5, def: 3, res: 7, cha: 7 },
     growthRates: { hp: 45, mp: 60, str: 30, mag: 60, skl: 60, spd: 55, lck: 40, def: 25, res: 55, cha: 50 },
     raceSkills: [
-      { unlockLv: 5, name: '森の加護', description: '回避+8% / 命中+8%', effects: { evaBonus: 8, hitBonus: 8 } },
-      { unlockLv: 20, name: '精霊の詠唱', description: '魔攻+12% / 魔貫+10% / 毎ターンMP2回復', effects: { magPct: 12, magPenBonus: 10, elfMpRegen: 2 } },
-      { unlockLv: 50, name: '悠久の叡智', description: '魔攻+18% / スキル発動+12% / 30%でスキルMP消費0', effects: { magPct: 18, skillChanceBonus: 12, critDmgBonus: 25, elfFreeCast: true } }
+      { unlockLv: 25, name: '森の加護', description: '回避+10% / 命中+10% / 先制+8', effects: { evaBonus: 10, hitBonus: 10, initiativeBonus: 8 } },
+      { unlockLv: 50, name: '精霊の詠唱', description: '魔攻+15% / 魔貫+12% / 毎ターンMP2回復', effects: { magPct: 15, magPenBonus: 12, elfMpRegen: 2 } },
+      { unlockLv: 100, name: '悠久の叡智', description: '魔攻+22% / スキル発動+15% / 会心ダメ+25% / 30%でMP消費0', effects: { magPct: 22, skillChanceBonus: 15, critDmgBonus: 25, elfFreeCast: true } },
+      { unlockLv: 110, name: '【極意】星詠みの神域', description: '魔攻+20% / 魔貫+18% / 毎戦初回被ダメ50%軽減', effects: { magPct: 20, magPenBonus: 18, firstHitHalf: true } }
     ]
   },
   dwarf: {
     id: 'dwarf',
     name: 'ドワーフ',
     description: 'HP・力・守備が極めて高い前衛向き。速さと魔力は苦手。',
+    maxLevelBonus: 5,
+    expMult: 1.05,
+    equipStatMult: 1.15,
+    traitName: '名匠の目利き',
+    traitDescription: '最終上限Lv.105 / 必要EXP +5% / 装備中の武器・防具の基礎性能+15%',
     baseStats: { hp: 13, mp: 3, str: 8, mag: 3, skl: 5, spd: 4, lck: 5, def: 8, res: 4, cha: 4 },
     growthRates: { hp: 75, mp: 25, str: 60, mag: 20, skl: 40, spd: 25, lck: 40, def: 60, res: 35, cha: 30 },
     raceSkills: [
-      { unlockLv: 5, name: '鍛冶屋の魂', description: '物防+6 / 物攻+6%', effects: { defBonus: 6, atkPct: 6 } },
-      { unlockLv: 20, name: '岩の体躯', description: '物理被ダメ-10% / 最大HP+12% / ラウンド終了時HP5%回復', effects: { physDmgRedBonus: 10, hpPct: 12, dwarfRegenPct: 5 } },
-      { unlockLv: 50, name: '不屈の巨匠', description: '物貫+15% / 反撃+15% / 1戦1回HP1で耐える(不屈)', effects: { physPenBonus: 15, counterBonus: 15, physDmgRedBonus: 12, guts: true } }
+      { unlockLv: 25, name: '鍛冶屋の魂', description: '物防+10 / 物攻+10% / 物理被ダメ-6%', effects: { defBonus: 10, atkPct: 10, physDmgRedBonus: 6 } },
+      { unlockLv: 50, name: '岩の体躯', description: '物理被ダメ-12% / 最大HP+15% / ラウンド終了時HP5%回復', effects: { physDmgRedBonus: 12, hpPct: 15, dwarfRegenPct: 5 } },
+      { unlockLv: 100, name: '不屈の巨匠', description: '物貫+18% / 反撃+20% / 物理被ダメ-12% / 1戦1回HP1で耐える(不屈)', effects: { physPenBonus: 18, counterBonus: 20, physDmgRedBonus: 12, guts: true } },
+      { unlockLv: 105, name: '【極意】神鍛の境地', description: '物攻+15% / 全被ダメ-10% / 反撃ダメージ+35%', effects: { atkPct: 15, physDmgRedBonus: 10, magDmgRedBonus: 10, counterDmgPct: 35 } }
     ]
   },
   beastkin: {
     id: 'beastkin',
     name: '獣人',
     description: '速さ・力・幸運が高い物理アタッカー気質。魔防が低い。',
+    maxLevelBonus: -5,
+    expMult: 0.80,
+    firstTurnDmgPct: 25,
+    innateDropBonus: 10,
+    traitName: '野性の早熟',
+    traitDescription: '最終上限Lv.95 / 必要EXP -20% / 1ターン目与ダメ+25%・ドロップ+10%',
     baseStats: { hp: 11, mp: 4, str: 7, mag: 3, skl: 7, spd: 9, lck: 7, def: 5, res: 3, cha: 5 },
     growthRates: { hp: 65, mp: 30, str: 55, mag: 25, skl: 50, spd: 65, lck: 50, def: 35, res: 20, cha: 35 },
     raceSkills: [
-      { unlockLv: 5, name: '野性の勘', description: '先制+10 / 回避+6%', effects: { initiativeBonus: 10, evaBonus: 6 } },
-      { unlockLv: 20, name: '疾風連撃', description: '追撃+12% / 会心+8% / 敵撃破時に別敵へ追撃', effects: { followUpBonus: 12, critBonus: 8, beastCleave: true } },
-      { unlockLv: 50, name: '獣王の咆哮', description: '物攻+15% / 会心ダメ+35% / HP50%以下で与ダメ+25%', effects: { atkPct: 15, critDmgBonus: 35, lifestealPct: 8, beastFrenzy: true } }
+      { unlockLv: 25, name: '野性の勘', description: '先制+12 / 回避+8% / 追撃+8%', effects: { initiativeBonus: 12, evaBonus: 8, followUpBonus: 8 } },
+      { unlockLv: 50, name: '疾風連撃', description: '追撃+15% / 会心+10% / 敵撃破時に別敵へ追撃', effects: { followUpBonus: 15, critBonus: 10, beastCleave: true } },
+      { unlockLv: 95, name: '獣王の咆哮', description: '物攻+22% / 会心ダメ+40% / 吸血+10% / HP50%以下で与ダメ+25%', effects: { atkPct: 22, critDmgBonus: 40, lifestealPct: 10, beastFrenzy: true } }
     ]
   },
   dragonkin: {
     id: 'dragonkin',
     name: '竜人',
     description: 'HP・力・守備・魔防が高い大器晩成型。速さは控えめ。',
+    maxLevelBonus: 20,
+    expMult: 1.35,
+    statusResistBonus: 30,
+    thresholdBonusTier: 1,
+    traitName: '古竜の寿命',
+    traitDescription: '最終上限Lv.120 / 必要EXP +35% / 状態異常耐性+30%・閾値ボーナス+1段階',
     baseStats: { hp: 14, mp: 5, str: 9, mag: 6, skl: 5, spd: 4, lck: 5, def: 8, res: 7, cha: 6 },
     growthRates: { hp: 80, mp: 35, str: 65, mag: 40, skl: 45, spd: 30, lck: 40, def: 60, res: 55, cha: 45 },
     raceSkills: [
-      { unlockLv: 5, name: '竜鱗の守り', description: '物理・魔法被ダメ-5%', effects: { physDmgRedBonus: 5, magDmgRedBonus: 5 } },
-      { unlockLv: 20, name: '竜の血脈', description: '最大HP+15% / 物攻・魔攻+10% / ラウンド終了時HP6%回復', effects: { hpPct: 15, atkPct: 10, magPct: 10, dragonRegenPct: 6 } },
-      { unlockLv: 50, name: '古竜の威厳', description: '物攻+20% / 全被ダメ-12% / 攻撃時25%で竜炎ブレス追撃', effects: { atkPct: 20, physDmgRedBonus: 12, magDmgRedBonus: 12, hateBonus: 15, dragonBreath: true } }
+      { unlockLv: 25, name: '竜鱗の守り', description: '物理・魔法被ダメ-8% / 最大HP+10%', effects: { physDmgRedBonus: 8, magDmgRedBonus: 8, hpPct: 10 } },
+      { unlockLv: 50, name: '竜の血脈', description: '最大HP+18% / 物攻・魔攻+12% / ラウンド終了時HP6%回復', effects: { hpPct: 18, atkPct: 12, magPct: 12, dragonRegenPct: 6 } },
+      { unlockLv: 100, name: '古竜の威厳', description: '物攻+24% / 全被ダメ-14% / ヘイト+15% / 攻撃時25%で竜炎ブレス追撃', effects: { atkPct: 24, physDmgRedBonus: 14, magDmgRedBonus: 14, hateBonus: 15, dragonBreath: true } },
+      { unlockLv: 120, name: '【極意】古竜王覚醒', description: '物攻・魔攻+25% / 全被ダメ-12% / 味方全体の与ダメ+10%', effects: { atkPct: 25, magPct: 25, physDmgRedBonus: 12, magDmgRedBonus: 12, dragonPartyAuraPct: 10 } }
     ]
   },
   spirit: {
     id: 'spirit',
     name: '精霊族',
     description: 'MP・魔力・魔防・幸運が極めて高い魔法特化型。物理耐久は低い。',
+    maxLevelBonus: 10,
+    expMult: 1.15,
+    familiarBonusMult: 1.5,
+    traitName: '星霊の共鳴',
+    traitDescription: '最終上限Lv.110 / 必要EXP +15% / 使い魔の戦闘＆成長率ボーナス1.5倍',
     baseStats: { hp: 7, mp: 10, str: 3, mag: 10, skl: 7, spd: 7, lck: 8, def: 2, res: 9, cha: 8 },
     growthRates: { hp: 40, mp: 75, str: 20, mag: 70, skl: 55, spd: 55, lck: 60, def: 20, res: 65, cha: 60 },
     raceSkills: [
-      { unlockLv: 5, name: '魔力の泉', description: '最大MP+15% / 魔法被ダメ-8%', effects: { mpPct: 15, magDmgRedBonus: 8 } },
-      { unlockLv: 20, name: '星霊の祝福', description: '回復量+20% / 魔貫+12% / 毎ターンMP3回復&味方小回復', effects: { healBonusPct: 20, magPenBonus: 12, spiritMpRegen: 3, spiritAllyHeal: true } },
-      { unlockLv: 50, name: '原初の輝き', description: '魔攻+25% / スキル発動+15% / ラウンド終了時味方全体HP3%回復', effects: { magPct: 25, skillChanceBonus: 15, evaBonus: 10, spiritAuraPct: 3 } }
+      { unlockLv: 25, name: '魔力の泉', description: '最大MP+18% / 魔法被ダメ-10% / 魔攻+10%', effects: { mpPct: 18, magDmgRedBonus: 10, magPct: 10 } },
+      { unlockLv: 50, name: '星霊の祝福', description: '回復量+25% / 魔貫+15% / 毎ターンMP3回復＆味方小回復', effects: { healBonusPct: 25, magPenBonus: 15, spiritMpRegen: 3, spiritAllyHeal: true } },
+      { unlockLv: 100, name: '原初の輝き', description: '魔攻+28% / スキル発動+18% / 回避+12% / ラウンド終了時味方全体HP3%回復', effects: { magPct: 28, skillChanceBonus: 18, evaBonus: 12, spiritAuraPct: 3 } },
+      { unlockLv: 110, name: '【極意】永遠の星海', description: '魔攻+20% / 回復量+25% / ラウンド終了時味方全体MP+2回復', effects: { magPct: 20, healBonusPct: 25, spiritPartyMpRegen: 2 } }
     ]
   }
 };
@@ -592,9 +628,9 @@ export const CLASSES = {
     nextClasses: ['enlightened_one']
   },
 
-  // ===== Tier 5（英雄の証が必要・上限Lv.50・最終職） =====
+  // ===== Tier 5（英雄の証が必要・基本上限Lv.100・最終職） =====
   celestial_blade: {
-    id: 'celestial_blade', name: '天舞の剣姫', tier: 5, maxLevel: 50, requiresHeroCrest: true,
+    id: 'celestial_blade', name: '天舞の剣姫', tier: 5, maxLevel: 100, requiresHeroCrest: true,
     allowedWeapons: ['sword', 'lance', 'dagger', 'katana'],
     passiveDescription: '回避+28%、追撃+35%、ヘイト+22%。天界の舞で敵を討つ。',
     passives: { evaBonus: 28, followUpBonus: 35, hateBonus: 22 },
@@ -603,7 +639,7 @@ export const CLASSES = {
     nextClasses: []
   },
   immortal_bastion: {
-    id: 'immortal_bastion', name: '不滅の城塞', tier: 5, maxLevel: 50, requiresHeroCrest: true,
+    id: 'immortal_bastion', name: '不滅の城塞', tier: 5, maxLevel: 100, requiresHeroCrest: true,
     allowedWeapons: ['sword', 'lance', 'axe'],
     passiveDescription: 'ヘイト+55%、反撃率+45%。いかなる災厄も通さぬ究極の盾。',
     passives: { hateBonus: 55, counterBonus: 45 },
@@ -612,7 +648,7 @@ export const CLASSES = {
     nextClasses: []
   },
   transcendent_blade: {
-    id: 'transcendent_blade', name: '剣神', tier: 5, maxLevel: 50, requiresHeroCrest: true,
+    id: 'transcendent_blade', name: '剣神', tier: 5, maxLevel: 100, requiresHeroCrest: true,
     allowedWeapons: ['katana', 'sword'],
     passiveDescription: '会心率+32%、会心ダメ+70%、物理貫通+25%。神域の剣。',
     passives: { critBonus: 32, critDmgBonus: 70, physPenBonus: 25 },
@@ -621,7 +657,7 @@ export const CLASSES = {
     nextClasses: []
   },
   flash_incarnate: {
-    id: 'flash_incarnate', name: '閃光の化身', tier: 5, maxLevel: 50, requiresHeroCrest: true,
+    id: 'flash_incarnate', name: '閃光の化身', tier: 5, maxLevel: 100, requiresHeroCrest: true,
     allowedWeapons: ['sword', 'dagger', 'katana'],
     passiveDescription: '追撃+60%、先制+30、会心+22%。光速の連撃。',
     passives: { followUpBonus: 60, initiativeBonus: 30, critBonus: 22 },
@@ -630,7 +666,7 @@ export const CLASSES = {
     nextClasses: []
   },
   astral_sovereign: {
-    id: 'astral_sovereign', name: '星辰の支配者', tier: 5, maxLevel: 50, requiresHeroCrest: true,
+    id: 'astral_sovereign', name: '星辰の支配者', tier: 5, maxLevel: 100, requiresHeroCrest: true,
     allowedWeapons: ['tome', 'staff'],
     passiveDescription: '魔法与ダメ+60%、魔法貫通+40%。星々の魔力を統べる者。',
     passives: { magicDmgBonusPct: 60, magPenBonus: 40 },
@@ -639,7 +675,7 @@ export const CLASSES = {
     nextClasses: []
   },
   seraphic_sage: {
-    id: 'seraphic_sage', name: '聖天の賢神', tier: 5, maxLevel: 50, requiresHeroCrest: true,
+    id: 'seraphic_sage', name: '聖天の賢神', tier: 5, maxLevel: 100, requiresHeroCrest: true,
     allowedWeapons: ['tome', 'staff'],
     passiveDescription: '回復量+75%、魔法与ダメ+45%。奇跡を起こす至高の賢者。',
     passives: { healBonusPct: 75, magicDmgBonusPct: 45 },
@@ -648,7 +684,7 @@ export const CLASSES = {
     nextClasses: []
   },
   divine_archer: {
-    id: 'divine_archer', name: '神弓の超越者', tier: 5, maxLevel: 50, requiresHeroCrest: true,
+    id: 'divine_archer', name: '神弓の超越者', tier: 5, maxLevel: 100, requiresHeroCrest: true,
     allowedWeapons: ['bow'],
     passiveDescription: '後衛命中+40%、会心+28%、会心ダメ+50%、敵後衛直接狙い。',
     passives: { backlineHitBonus: 40, critBonus: 28, critDmgBonus: 50, snipeBackline: true },
@@ -657,7 +693,7 @@ export const CLASSES = {
     nextClasses: []
   },
   horizon_walker: {
-    id: 'horizon_walker', name: '地平の旅人', tier: 5, maxLevel: 50, requiresHeroCrest: true,
+    id: 'horizon_walker', name: '地平の旅人', tier: 5, maxLevel: 100, requiresHeroCrest: true,
     allowedWeapons: ['bow', 'dagger'],
     passiveDescription: '先制+35、回避+22%、ドロップ+30%、敵後衛直接狙い。',
     passives: { initiativeBonus: 35, evaBonus: 22, dropRateBonus: 30, backlineHitBonus: 30, snipeBackline: true },
@@ -666,7 +702,7 @@ export const CLASSES = {
     nextClasses: []
   },
   abyss_reaper: {
-    id: 'abyss_reaper', name: '深淵の死神', tier: 5, maxLevel: 50, requiresHeroCrest: true,
+    id: 'abyss_reaper', name: '深淵の死神', tier: 5, maxLevel: 100, requiresHeroCrest: true,
     allowedWeapons: ['dagger', 'katana'],
     passiveDescription: '会心+32%、回避+26%、物理貫通+30%、先制+28。',
     passives: { critBonus: 32, evaBonus: 26, physPenBonus: 30, initiativeBonus: 28 },
@@ -675,7 +711,7 @@ export const CLASSES = {
     nextClasses: []
   },
   mythic_explorer: {
-    id: 'mythic_explorer', name: '神話の探究者', tier: 5, maxLevel: 50, requiresHeroCrest: true,
+    id: 'mythic_explorer', name: '神話の探究者', tier: 5, maxLevel: 100, requiresHeroCrest: true,
     allowedWeapons: ['dagger', 'bow'],
     passiveDescription: 'ドロップ率+100%、先制+35。神話の秘宝すら手中に収める。',
     passives: { dropRateBonus: 100, initiativeBonus: 35 },
@@ -684,7 +720,7 @@ export const CLASSES = {
     nextClasses: []
   },
   saint: {
-    id: 'saint', name: '聖者', tier: 5, maxLevel: 50, requiresHeroCrest: true,
+    id: 'saint', name: '聖者', tier: 5, maxLevel: 100, requiresHeroCrest: true,
     allowedWeapons: ['staff'],
     allowedArmors: ['robe', 'light_armor'],
     passiveDescription: '回復量+100%、被魔法-20%、ヘイト-25%。神域の慈愛で仲間を守る。',
@@ -694,7 +730,7 @@ export const CLASSES = {
     nextClasses: []
   },
   enlightened_one: {
-    id: 'enlightened_one', name: '悟りし拳聖', tier: 5, maxLevel: 50, requiresHeroCrest: true,
+    id: 'enlightened_one', name: '悟りし拳聖', tier: 5, maxLevel: 100, requiresHeroCrest: true,
     allowedWeapons: ['staff', 'sword', 'lance', 'axe'],
     allowedArmors: ['heavy_armor', 'light_armor', 'robe'],
     passiveDescription: '反撃率+35%、追撃+20%、物理貫通+15%、回復量+35%。心技体を極めた闘神僧。',
@@ -704,9 +740,9 @@ export const CLASSES = {
     nextClasses: []
   },
 
-  // ===== 隠し職業（クエスト報酬で解放） =====
+  // ===== 隠し職業（クエスト報酬で解放・基本上限Lv.100） =====
   dragon_knight: {
-    id: 'dragon_knight', name: '竜騎士', tier: 3, maxLevel: 50, requiresCrest: true, hiddenUnlock: true,
+    id: 'dragon_knight', name: '竜騎士', tier: 3, maxLevel: 100, requiresCrest: true, hiddenUnlock: true,
     allowedWeapons: ['lance', 'sword', 'katana'],
     allowedArmors: ['heavy_armor', 'light_armor'],
     passiveDescription: '【隠し職】物理貫通+20%、追撃+20%、ヘイト+20%。古竜の力を宿す天空の槍使い。',
@@ -716,7 +752,7 @@ export const CLASSES = {
     nextClasses: []
   },
   rune_smith: {
-    id: 'rune_smith', name: 'ルーン鍛冶師', tier: 3, maxLevel: 50, requiresCrest: true, hiddenUnlock: true,
+    id: 'rune_smith', name: 'ルーン鍛冶師', tier: 3, maxLevel: 100, requiresCrest: true, hiddenUnlock: true,
     allowedWeapons: ['axe', 'sword', 'lance'],
     allowedArmors: ['heavy_armor', 'light_armor'],
     passiveDescription: '【隠し職】被物理-15%、反撃率+20%、ドロップ率+20%。魔導ルーンを刻む剛腕の匠。',
@@ -726,7 +762,7 @@ export const CLASSES = {
     nextClasses: []
   },
   chrono_mage: {
-    id: 'chrono_mage', name: '時空魔導士', tier: 3, maxLevel: 50, requiresCrest: true, hiddenUnlock: true,
+    id: 'chrono_mage', name: '時空魔導士', tier: 3, maxLevel: 100, requiresCrest: true, hiddenUnlock: true,
     allowedWeapons: ['tome', 'staff'],
     allowedArmors: ['robe', 'light_armor'],
     passiveDescription: '【隠し職】先制+20、魔法与ダメ+35%、魔法貫通+20%。時空を操る禁断の魔導師。',
@@ -736,7 +772,7 @@ export const CLASSES = {
     nextClasses: []
   },
   valkyrie: {
-    id: 'valkyrie', name: '戦乙女', tier: 4, maxLevel: 50, requiresCrest: true, hiddenUnlock: true,
+    id: 'valkyrie', name: '戦乙女', tier: 4, maxLevel: 100, requiresCrest: true, hiddenUnlock: true,
     allowedWeapons: ['lance', 'sword', 'bow'],
     allowedArmors: ['heavy_armor', 'light_armor'],
     passiveDescription: '【隠し職】先制+25、与回復+30%、物理貫通+15%、会心+15%。戦場を駆ける天空の聖騎士。',
@@ -746,7 +782,7 @@ export const CLASSES = {
     nextClasses: []
   },
   necromancer: {
-    id: 'necromancer', name: '死霊術師', tier: 4, maxLevel: 50, requiresCrest: true, hiddenUnlock: true,
+    id: 'necromancer', name: '死霊術師', tier: 4, maxLevel: 100, requiresCrest: true, hiddenUnlock: true,
     allowedWeapons: ['tome', 'staff', 'dagger'],
     allowedArmors: ['robe', 'light_armor'],
     passiveDescription: '【隠し職】魔法貫通+25%、スキル発動+12%、魔法与ダメ+20%。深淵の禁術を操る闇の賢者。',
@@ -756,7 +792,7 @@ export const CLASSES = {
     nextClasses: []
   },
   shadow_monarch: {
-    id: 'shadow_monarch', name: '影の君主', tier: 5, maxLevel: 50, requiresHeroCrest: true, hiddenUnlock: true,
+    id: 'shadow_monarch', name: '影の君主', tier: 5, maxLevel: 100, requiresHeroCrest: true, hiddenUnlock: true,
     allowedWeapons: ['dagger', 'katana', 'sword'],
     allowedArmors: ['light_armor', 'robe'],
     passiveDescription: '【隠し職】回避+25%、追撃+25%、会心ダメ+45%、ドロップ+40%。影より出でて全てを刈り取る覇者。',
