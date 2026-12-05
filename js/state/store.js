@@ -5,7 +5,8 @@ import {
   canClassChange,
   applyClassChange,
   canReclassToTier1,
-  applyReclassToTier1
+  applyReclassToTier1,
+  scoreEquipmentForCharacter
 } from '../engine/stats.js';
 import {
   generateWeaponInstance,
@@ -502,6 +503,65 @@ class GameStore {
     char[field] = null;
     this.save();
     return true;
+  }
+
+  autoEquipRecommended(charId) {
+    const char = this.state.roster.find(c => c.id === charId);
+    if (!char) return { ok: false, reason: 'キャラクターが見つかりません。', changes: [] };
+
+    const cls = CLASSES[char.classId];
+    const allowedWeapons = cls?.allowedWeapons || [];
+    const allowedArmors = getAllowedArmors(char.classId);
+
+    const slots = [
+      { key: 'weapon', label: '武器', field: 'equippedWeaponUid' },
+      { key: 'armor', label: '防具', field: 'equippedArmorUid' },
+      { key: 'accessory', label: '装飾', field: 'equippedAccessoryUid' }
+    ];
+
+    const isAllowed = (slotKey, eq) => {
+      if (!eq) return false;
+      if (slotKey === 'weapon') return allowedWeapons.includes(eq.type);
+      if (slotKey === 'armor') return allowedArmors.includes(eq.type);
+      return true;
+    };
+
+    const changes = [];
+    for (const s of slots) {
+      const list = this.getEquipListBySlot(s.key);
+      const candidates = list.filter(eq => {
+        if (!isAllowed(s.key, eq)) return false;
+        const owner = this.getEquipOwner(s.key, eq.uid);
+        return !owner || owner.id === char.id;
+      });
+      if (candidates.length === 0) continue;
+
+      const currentEq = this.getEquipByUid(s.key, char[s.field]);
+      const currentScore =
+        currentEq && isAllowed(s.key, currentEq)
+          ? scoreEquipmentForCharacter(char, s.key, currentEq)
+          : -Infinity;
+
+      let best = null;
+      let bestScore = -Infinity;
+      for (const eq of candidates) {
+        const sc = scoreEquipmentForCharacter(char, s.key, eq);
+        if (sc > bestScore) {
+          bestScore = sc;
+          best = eq;
+        }
+      }
+
+      if (best && (!currentEq || (best.uid !== currentEq.uid && bestScore > currentScore))) {
+        char[s.field] = best.uid;
+        changes.push({ slot: s.key, label: s.label, item: best });
+      }
+    }
+
+    if (changes.length > 0) {
+      this.save();
+    }
+    return { ok: true, changedCount: changes.length, changes };
   }
 
   equipWeapon(charId, weaponUid) {

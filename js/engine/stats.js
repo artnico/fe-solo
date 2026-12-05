@@ -7,7 +7,9 @@ import {
   WEAPONS,
   WEAPON_TYPES,
   ELEMENTS,
-  ELEMENT_COMBINATIONS
+  ELEMENT_COMBINATIONS,
+  getAllowedArmors,
+  RARITIES
 } from '../data/masterData.js';
 import { getWeaponTraitEffects } from './loot.js';
 
@@ -533,4 +535,229 @@ export function resolveAttackElement(weapon, traitFx) {
   }
 
   return 'none';
+}
+
+/**
+ * キャラクターの装備選定ロールを判定する
+ */
+export function getCharacterEquipRole(character) {
+  const cls = CLASSES[character?.classId];
+  const passives = cls?.passives || {};
+  const allowedWeapons = cls?.allowedWeapons || [];
+  const allowedArmors = getAllowedArmors(character?.classId);
+
+  if (
+    allowedWeapons.includes('staff') &&
+    (allowedWeapons.length === 1 ||
+      ((passives.healBonusPct || 0) >= 20 && (passives.magicDmgBonusPct || 0) < 20))
+  ) {
+    return 'healer';
+  }
+  if (
+    allowedWeapons.includes('tome') &&
+    (!allowedWeapons.some(w => ['sword', 'katana', 'lance', 'axe', 'bow'].includes(w)) ||
+      (passives.magicDmgBonusPct || 0) > 0 ||
+      (character?.baseStats?.mag || 0) > (character?.baseStats?.str || 0) * 1.15)
+  ) {
+    return 'mage';
+  }
+  if (
+    allowedArmors.includes('heavy_armor') &&
+    ((passives.hateBonus || 0) >= 15 || (passives.physDmgRedBonus || 0) >= 10)
+  ) {
+    return 'tank';
+  }
+  return 'physical';
+}
+
+/**
+ * キャラクターとスロットに応じた装備のおすすめスコアを計算する
+ */
+export function scoreEquipmentForCharacter(character, slot, eq) {
+  if (!eq) return -Infinity;
+  const role = getCharacterEquipRole(character);
+  const fx = getWeaponTraitEffects([eq]);
+  const rarityRank = { common: 1, uncommon: 2, rare: 3, epic: 4, legendary: 5, mythic: 6 };
+  let score = 0;
+
+  if (slot === 'weapon') {
+    if (role === 'healer') {
+      score =
+        (eq.type === 'staff' ? 25 : 0) +
+        (eq.mag || 0) * 4 +
+        fx.magBonus * 3.5 +
+        fx.healBonus * 1.8 +
+        fx.mpBonus * 0.8 +
+        fx.skillChanceBonus * 1.5 +
+        fx.evaBonus * 0.5;
+    } else if (role === 'mage') {
+      score =
+        (eq.type === 'tome' ? 10 : 0) +
+        (eq.mag || 0) * 4.5 +
+        fx.magBonus * 4 +
+        fx.magPen * 1.8 +
+        (eq.crit || 0) * 0.8 +
+        fx.critBonus * 1.2 +
+        (eq.hit || 0) * 0.5 +
+        fx.hitBonus * 0.6 +
+        fx.mpBonus * 0.8 +
+        fx.skillChanceBonus * 1.5 +
+        fx.followUpBonus * 1.0 +
+        fx.lifestealPct * 0.8;
+    } else if (role === 'tank') {
+      score =
+        (eq.atk || 0) * 2.8 +
+        fx.atkBonus * 2.5 +
+        fx.counterBonus * 1.4 +
+        fx.lifestealPct * 1.5 +
+        fx.physPen * 1.0 +
+        (eq.hit || 0) * 0.6 +
+        fx.hitBonus * 0.6 +
+        (eq.crit || 0) * 0.5 +
+        fx.critBonus * 0.8 +
+        fx.followUpBonus * 0.8 +
+        fx.skillChanceBonus * 1.0;
+    } else {
+      score =
+        (eq.atk || 0) * 4.5 +
+        fx.atkBonus * 4 +
+        fx.physPen * 1.8 +
+        (eq.crit || 0) * 1.2 +
+        fx.critBonus * 1.4 +
+        fx.critDmgBonus * 0.8 +
+        (eq.hit || 0) * 0.6 +
+        fx.hitBonus * 0.7 +
+        fx.followUpBonus * 1.4 +
+        fx.lifestealPct * 1.0 +
+        fx.skillChanceBonus * 1.2 +
+        (fx.snipeBackline ? 8 : 0);
+    }
+    score += fx.initiativeBonus * 0.4 + fx.dropBonus * 0.3 + fx.elements.length * 4;
+  } else if (slot === 'armor') {
+    if (role === 'tank') {
+      score =
+        (eq.def || 0) * 4.0 +
+        fx.defBonus * 3.5 +
+        (eq.res || 0) * 3.0 +
+        fx.resBonus * 2.5 +
+        (eq.hp || 0) * 1.4 +
+        fx.hpBonus * 1.4 +
+        fx.physDmgRedBonus * 3.5 +
+        fx.magDmgRedBonus * 2.5 +
+        fx.counterBonus * 1.2 +
+        (eq.eva || 0) * 0.6 +
+        fx.evaBonus * 0.8 +
+        fx.mpBonus * 0.4;
+    } else if (role === 'healer' || role === 'mage') {
+      score =
+        (eq.res || 0) * 3.2 +
+        fx.resBonus * 2.8 +
+        (eq.mp || 0) * 2.0 +
+        fx.mpBonus * 2.0 +
+        (eq.def || 0) * 2.2 +
+        fx.defBonus * 2.0 +
+        (eq.hp || 0) * 1.0 +
+        fx.hpBonus * 1.0 +
+        (eq.eva || 0) * 1.2 +
+        fx.evaBonus * 1.2 +
+        fx.magDmgRedBonus * 2.2 +
+        fx.physDmgRedBonus * 1.8 +
+        fx.skillChanceBonus * 1.5 +
+        fx.initiativeBonus * 0.6;
+    } else {
+      score =
+        (eq.def || 0) * 2.8 +
+        fx.defBonus * 2.5 +
+        (eq.res || 0) * 2.2 +
+        fx.resBonus * 2.0 +
+        (eq.hp || 0) * 1.1 +
+        fx.hpBonus * 1.1 +
+        (eq.eva || 0) * 1.6 +
+        fx.evaBonus * 1.6 +
+        fx.physDmgRedBonus * 2.2 +
+        fx.magDmgRedBonus * 1.8 +
+        fx.counterBonus * 0.8 +
+        fx.skillChanceBonus * 1.2 +
+        fx.initiativeBonus * 0.8;
+    }
+    score += fx.dropBonus * 0.3;
+  } else if (slot === 'accessory') {
+    if (role === 'healer') {
+      score =
+        (eq.mag || 0) * 3.5 +
+        fx.magBonus * 3.5 +
+        fx.healBonus * 1.8 +
+        (eq.mp || 0) * 1.6 +
+        fx.mpBonus * 1.6 +
+        (eq.hp || 0) * 0.8 +
+        fx.hpBonus * 0.8 +
+        (eq.res || 0) * 2.0 +
+        fx.resBonus * 2.0 +
+        (eq.def || 0) * 1.2 +
+        fx.defBonus * 1.2 +
+        (eq.eva || 0) * 0.8 +
+        fx.evaBonus * 0.8 +
+        fx.skillChanceBonus * 1.2;
+    } else if (role === 'mage') {
+      score =
+        (eq.mag || 0) * 4.2 +
+        fx.magBonus * 4.0 +
+        (eq.mp || 0) * 1.5 +
+        fx.mpBonus * 1.5 +
+        (eq.crit || 0) * 0.9 +
+        fx.critBonus * 1.1 +
+        (eq.hit || 0) * 0.5 +
+        fx.hitBonus * 0.6 +
+        (eq.res || 0) * 1.5 +
+        fx.resBonus * 1.5 +
+        (eq.hp || 0) * 0.7 +
+        fx.hpBonus * 0.7 +
+        (eq.eva || 0) * 0.8 +
+        fx.evaBonus * 0.8 +
+        fx.skillChanceBonus * 1.4 +
+        fx.followUpBonus * 0.8 +
+        fx.initiativeBonus * 0.6;
+    } else if (role === 'tank') {
+      score =
+        (eq.hp || 0) * 1.4 +
+        fx.hpBonus * 1.4 +
+        (eq.def || 0) * 3.5 +
+        fx.defBonus * 3.2 +
+        (eq.res || 0) * 2.8 +
+        fx.resBonus * 2.5 +
+        fx.physDmgRedBonus * 3.0 +
+        fx.magDmgRedBonus * 2.5 +
+        (eq.atk || 0) * 1.8 +
+        fx.atkBonus * 1.8 +
+        (eq.eva || 0) * 0.8 +
+        fx.evaBonus * 0.8 +
+        fx.initiativeBonus * 0.4;
+    } else {
+      score =
+        (eq.atk || 0) * 4.2 +
+        fx.atkBonus * 4.0 +
+        (eq.crit || 0) * 1.3 +
+        fx.critBonus * 1.4 +
+        (eq.hit || 0) * 0.7 +
+        fx.hitBonus * 0.7 +
+        (eq.eva || 0) * 1.1 +
+        fx.evaBonus * 1.1 +
+        fx.followUpBonus * 1.4 +
+        (eq.hp || 0) * 0.7 +
+        fx.hpBonus * 0.7 +
+        (eq.def || 0) * 1.2 +
+        fx.defBonus * 1.2 +
+        (eq.res || 0) * 1.0 +
+        fx.resBonus * 1.0 +
+        fx.skillChanceBonus * 1.2 +
+        fx.initiativeBonus * 0.8;
+    }
+    score +=
+      ((eq.dropBonus || 0) + fx.dropBonus) * 0.35 +
+      ((eq.initiativeBonus || 0) + fx.initiativeBonus) * 0.3 +
+      fx.elements.length * 3;
+  }
+
+  score += (rarityRank[eq.rarity] || 0) * 0.01;
+  return score;
 }

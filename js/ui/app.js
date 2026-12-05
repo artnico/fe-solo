@@ -62,6 +62,7 @@ let equipCategoryTab = 'weapon'; // 'weapon' | 'armor' | 'accessory'
 let equipSubTypeTab = 'all';
 const expandedEquipGroups = new Set();
 let rerollTargetUid = null;
+let autoEquipNotice = '';
 
 const tavernDraft = {
   name: RANDOM_NAMES[0],
@@ -1048,7 +1049,10 @@ function renderEquipTab() {
 
   return `
     <section class="card">
-      <div class="card-title"><span>装備中キャラクター</span></div>
+      <div class="card-title">
+        <span>装備中キャラクター</span>
+        ${target ? '<button class="btn btn-sm btn-primary" id="btn-auto-equip">✨ おすすめ装備</button>' : ''}
+      </div>
       <select class="select-input" id="select-equip-char">
         ${roster
           .map(c => {
@@ -1068,6 +1072,11 @@ function renderEquipTab() {
           ? `<div style="margin-top:8px;font-size:11px;color:var(--text-muted);">
               装備可: 武器[${cls.allowedWeapons.map(t => WEAPON_TYPES[t]?.name).join('・')}] / 防具[${allowedArmors.map(t => ARMOR_TYPES[t]?.name).join('・')}] / 装飾・使い魔[全て]
             </div>`
+          : ''
+      }
+      ${
+        autoEquipNotice
+          ? `<div style="margin-top:6px;font-size:11px;color:var(--accent-gold);">${escapeHtml(autoEquipNotice)}</div>`
           : ''
       }
     </section>
@@ -1663,8 +1672,22 @@ function bindMainEvents() {
   });
 
   // 装備タブイベント
+  document.getElementById('btn-auto-equip')?.addEventListener('click', () => {
+    const res = store.autoEquipRecommended(equipTargetCharId);
+    if (res.ok && res.changedCount > 0) {
+      autoEquipNotice =
+        '✨ おすすめ装備を適用: ' + res.changes.map(c => `${c.label}『${c.item.name}』`).join(' / ');
+    } else if (res.ok) {
+      autoEquipNotice = '✨ すでに最適な装備です（武器・防具・装飾）';
+    } else {
+      autoEquipNotice = res.reason || '';
+    }
+    render();
+  });
+
   document.getElementById('select-equip-char')?.addEventListener('change', e => {
     equipTargetCharId = e.target.value;
+    autoEquipNotice = '';
     render();
   });
 
@@ -1683,6 +1706,7 @@ function bindMainEvents() {
     el.addEventListener('click', e => {
       e.stopPropagation();
       store.unequipItem(equipTargetCharId, el.dataset.unequipSlot);
+      autoEquipNotice = '';
       render();
     });
   });
@@ -1709,6 +1733,7 @@ function bindMainEvents() {
   document.querySelectorAll('[data-equip-uid]').forEach(btn => {
     btn.addEventListener('click', () => {
       store.equipItem(equipTargetCharId, equipCategoryTab, btn.dataset.equipUid);
+      autoEquipNotice = '';
       render();
     });
   });
