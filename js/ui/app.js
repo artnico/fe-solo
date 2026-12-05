@@ -35,6 +35,8 @@ import {
   getGrowthRateBreakdown,
   getExpForNextLevel,
   getCharacterMaxLevel,
+  getRaceLevelMastery,
+  getReclassBonusInfo,
   canClassChange,
   canReclassToTier1,
   getActiveSkillActivationChance,
@@ -740,6 +742,43 @@ function renderPartyTab() {
       `
       : '';
 
+    const mastery = getRaceLevelMastery(detailChar);
+    const masteryLabels = {
+      skillChanceBonus: 'スキル発動',
+      dropRateBonus: 'ドロップ',
+      magPenBonus: '魔貫',
+      evaBonus: '回避',
+      magPct: '魔攻',
+      counterBonus: '反撃',
+      defPct: '物防',
+      atkPct: '物攻',
+      followUpBonus: '追撃',
+      critDmgBonus: '会心ダメ',
+      hpPct: '最大HP',
+      physDmgRedBonus: '物理軽減',
+      magDmgRedBonus: '魔法軽減',
+      healBonusPct: '回復量',
+      mpPct: '最大MP'
+    };
+    const masteryCurText =
+      mastery.tier > 0
+        ? Object.entries(mastery.effects)
+            .map(([k, v]) => `${masteryLabels[k] || k}+${v}%`)
+            .join(' / ')
+        : 'Lv.10から発動';
+    const raceMasteryHtml = mastery.description
+      ? `
+        <div class="skill-item" style="${mastery.tier > 0 ? '' : 'opacity:0.6;'}">
+          <span class="skill-tag passive" style="border-color:#7dd3fc;color:#7dd3fc;">種族熟練</span>
+          <div style="flex:1;min-width:0;">
+            <strong style="font-size:12px;color:#7dd3fc;">Lv.${detailChar.level}（×${mastery.tier}段階）</strong>
+            <span style="font-size:10px;margin-left:4px;color:#8be9a8;">${escapeHtml(masteryCurText)}</span>
+            <div class="skill-desc">${escapeHtml(mastery.description)}</div>
+          </div>
+        </div>
+      `
+      : '';
+
     const skillsHtml = `
       <div class="skill-box">
         <div class="skill-item">
@@ -747,6 +786,7 @@ function renderPartyTab() {
           <span class="skill-desc">${escapeHtml(cls?.passiveDescription || 'なし')}</span>
         </div>
         ${raceTraitHtml}
+        ${raceMasteryHtml}
         ${raceSkillsHtml}
         ${
           activeSkill
@@ -767,6 +807,8 @@ function renderPartyTab() {
       </div>
     `;
 
+    const reclassInfo = getReclassBonusInfo(detailChar);
+    const curKeepPct = Math.round(reclassInfo.keepRatio * 1000) / 10;
     const treeHtml = `
       <div class="class-tree-wrap">
         <button id="btn-toggle-class-tree" class="btn btn-sm" style="width:100%;display:flex;justify-content:space-between;align-items:center;background:var(--bg-card-alt);border:1px solid var(--border);color:var(--text-main);">
@@ -778,7 +820,7 @@ function renderPartyTab() {
             ? `
           <div class="class-tree-panel">
             <div style="font-size:11px;color:var(--text-muted);margin-bottom:8px;">
-              ※ ★現在職 / ✓習得済。初期職（Tier 1）へ転職すると<strong style="color:var(--accent-red);">基礎ステータスが半減しLv.1</strong>に戻りますが、別系統の育成やさらなる鍛錬が可能です。
+              ※ ★現在職 / ✓習得済。初期職（Tier 1）へ転職すると現在の<strong style="color:var(--accent-gold);">基礎ステ${curKeepPct}%を引き継いでLv.1</strong>に戻り、全成長率+2%を獲得します（20Lvごとに引継+2.5%/最大95%、Lv.50/100/120以上で成長率+0.3%/+0.8%/+1.2%）。
             </div>
             ${CLASS_TREES.map(tree => {
               const rootCls = CLASSES[tree.rootId];
@@ -1311,6 +1353,11 @@ function renderTavernTab() {
               : ''
           }
           ${
+            race.levelMastery?.description
+              ? `<div style="margin-top:2px;font-size:11px;color:#7dd3fc;"><strong>種族熟練:</strong> ${escapeHtml(race.levelMastery.description)}</div>`
+              : ''
+          }
+          ${
             Array.isArray(race.raceSkills)
               ? `<div style="margin-top:4px;border-top:1px solid rgba(255,255,255,0.08);padding-top:4px;">
                   <span style="color:var(--accent-gold);font-weight:700;">種族スキル:</span><br/>
@@ -1704,10 +1751,17 @@ function bindMainEvents() {
         store.getPartyCharacters()[0];
       if (!targetChar) return;
       const targetName = CLASSES[targetClassId]?.name || targetClassId;
-      const keepPct = Math.round((RACES[targetChar.raceId]?.reclassKeepRatio || 0.8) * 100);
+      const info = getReclassBonusInfo(targetChar);
+      const keepPct = Math.round(info.keepRatio * 1000) / 10;
+      const baseKeepPct = Math.round(info.baseKeep * 1000) / 10;
+      const lvBonusPct = Math.round(info.lvKeepBonus * 1000) / 10;
+      const potentialLine =
+        info.potentialGain > 0
+          ? `\n✨ 高Lv転生特典: ランダムな1ステの成長率が +${info.potentialGain.toFixed(1)}% 永続上昇！`
+          : '';
       if (
         !confirm(
-          `${targetChar.name} を初期職業「${targetName}」へ転職させますか？\n※ 現在の基礎ステータスの${keepPct}%を引き継いで Lv.1 に戻り、転生ボーナス（全成長率+2%）を獲得します（職歴は記録されます）。`
+          `${targetChar.name} を初期職業「${targetName}」へ転職させますか？\n※ 現在の基礎ステータスの${keepPct}%（基本${baseKeepPct}% + Lv補正+${lvBonusPct}%）を引き継いで Lv.1 に戻り、転生ボーナス（全成長率+2%）を獲得します（職歴は記録されます）。${potentialLine}`
         )
       ) {
         return;
@@ -1715,6 +1769,10 @@ function bindMainEvents() {
       const res = store.reclassCharacterToTier1(targetChar.id, targetClassId);
       if (!res.ok) {
         alert(res.reason);
+      } else if (res.potentialGain > 0 && res.potentialKey) {
+        alert(
+          `✨ 高Lv転生ボーナス！ ${targetChar.name} の [${STAT_LABELS[res.potentialKey]}] 成長率が +${res.potentialGain.toFixed(1)}% 永続上昇しました！`
+        );
       }
       render();
     });

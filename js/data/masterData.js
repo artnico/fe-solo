@@ -73,7 +73,11 @@ export const RACES = {
     expMult: 0.85,
     reclassKeepRatio: 0.85,
     traitName: '順応の才能',
-    traitDescription: '最終上限Lv.100 / 必要EXP -15% / 転生時基礎ステ85%引き継ぎ',
+    traitDescription: '最終上限Lv.100 / 必要EXP -15% / 転生時基礎ステ85%〜引き継ぎ',
+    levelMastery: {
+      description: '10Lvごと: スキル発動+1% / ドロップ+2%',
+      per10Lv: { skillChanceBonus: 1, dropRateBonus: 2 }
+    },
     baseStats: { hp: 10, mp: 5, str: 6, mag: 5, skl: 6, spd: 6, lck: 7, def: 5, res: 5, cha: 8 },
     growthRates: { hp: 60, mp: 40, str: 45, mag: 40, skl: 45, spd: 45, lck: 50, def: 40, res: 40, cha: 55 },
     raceSkills: [
@@ -86,54 +90,66 @@ export const RACES = {
     id: 'elf',
     name: 'エルフ',
     description: '魔力・技・速さに優れる。物理耐久（HP・守備）が低い。',
-    maxLevelBonus: 10,
+    maxLevelBonus: 30,
     expMult: 1.10,
     statusResistBonus: 20,
     traitName: '悠久の感性',
-    traitDescription: '最終上限Lv.110 / 必要EXP +10% / 状態異常耐性+20%',
+    traitDescription: '最終上限Lv.130 / 必要EXP +10% / 状態異常耐性+20%',
+    levelMastery: {
+      description: '10Lvごと: 魔貫+1.5% / 回避+1% / 魔攻+1.5%',
+      per10Lv: { magPenBonus: 1.5, evaBonus: 1, magPct: 1.5 }
+    },
     baseStats: { hp: 8, mp: 8, str: 4, mag: 8, skl: 8, spd: 8, lck: 5, def: 3, res: 7, cha: 7 },
     growthRates: { hp: 45, mp: 60, str: 30, mag: 60, skl: 60, spd: 55, lck: 40, def: 25, res: 55, cha: 50 },
     raceSkills: [
       { unlockLv: 25, name: '森の加護', description: '回避+10% / 命中+10% / 先制+8', effects: { evaBonus: 10, hitBonus: 10, initiativeBonus: 8 } },
       { unlockLv: 50, name: '精霊の詠唱', description: '魔攻+15% / 魔貫+12% / 毎ターンMP2回復', effects: { magPct: 15, magPenBonus: 12, elfMpRegen: 2 } },
       { unlockLv: 100, name: '悠久の叡智', description: '魔攻+22% / スキル発動+15% / 会心ダメ+25% / 30%でMP消費0', effects: { magPct: 22, skillChanceBonus: 15, critDmgBonus: 25, elfFreeCast: true } },
-      { unlockLv: 110, name: '【極意】星詠みの神域', description: '魔攻+20% / 魔貫+18% / 毎戦初回被ダメ50%軽減', effects: { magPct: 20, magPenBonus: 18, firstHitHalf: true } }
+      { unlockLv: 130, name: '【極意】星詠みの神域', description: '魔攻+20% / 魔貫+18% / 毎戦初回被ダメ50%軽減', effects: { magPct: 20, magPenBonus: 18, firstHitHalf: true } }
     ]
   },
   dwarf: {
     id: 'dwarf',
     name: 'ドワーフ',
     description: 'HP・力・守備が極めて高い前衛向き。速さと魔力は苦手。',
-    maxLevelBonus: 5,
+    maxLevelBonus: 20,
     expMult: 1.05,
     equipStatMult: 1.15,
     traitName: '名匠の目利き',
-    traitDescription: '最終上限Lv.105 / 必要EXP +5% / 装備中の武器・防具の基礎性能+15%',
+    traitDescription: '最終上限Lv.120 / 必要EXP +5% / 装備中の武器・防具の基礎性能+15%',
+    levelMastery: {
+      description: '10Lvごと: 反撃+1.5% / 物防+2% / 物攻+1.5%',
+      per10Lv: { counterBonus: 1.5, defPct: 2, atkPct: 1.5 }
+    },
     baseStats: { hp: 13, mp: 3, str: 8, mag: 3, skl: 5, spd: 4, lck: 5, def: 8, res: 4, cha: 4 },
     growthRates: { hp: 75, mp: 25, str: 60, mag: 20, skl: 40, spd: 25, lck: 40, def: 60, res: 35, cha: 30 },
     raceSkills: [
       { unlockLv: 25, name: '鍛冶屋の魂', description: '物防+10 / 物攻+10% / 物理被ダメ-6%', effects: { defBonus: 10, atkPct: 10, physDmgRedBonus: 6 } },
       { unlockLv: 50, name: '岩の体躯', description: '物理被ダメ-12% / 最大HP+15% / ラウンド終了時HP5%回復', effects: { physDmgRedBonus: 12, hpPct: 15, dwarfRegenPct: 5 } },
       { unlockLv: 100, name: '不屈の巨匠', description: '物貫+18% / 反撃+20% / 物理被ダメ-12% / 1戦1回HP1で耐える(不屈)', effects: { physPenBonus: 18, counterBonus: 20, physDmgRedBonus: 12, guts: true } },
-      { unlockLv: 105, name: '【極意】神鍛の境地', description: '物攻+15% / 全被ダメ-10% / 反撃ダメージ+35%', effects: { atkPct: 15, physDmgRedBonus: 10, magDmgRedBonus: 10, counterDmgPct: 35 } }
+      { unlockLv: 120, name: '【極意】神鍛の境地', description: '物攻+15% / 全被ダメ-10% / 反撃ダメージ+35%', effects: { atkPct: 15, physDmgRedBonus: 10, magDmgRedBonus: 10, counterDmgPct: 35 } }
     ]
   },
   beastkin: {
     id: 'beastkin',
     name: '獣人',
     description: '速さ・力・幸運が高い物理アタッカー気質。魔防が低い。',
-    maxLevelBonus: -5,
+    maxLevelBonus: 0,
     expMult: 0.80,
     firstTurnDmgPct: 25,
     innateDropBonus: 10,
     traitName: '野性の早熟',
-    traitDescription: '最終上限Lv.95 / 必要EXP -20% / 1ターン目与ダメ+25%・ドロップ+10%',
+    traitDescription: '最終上限Lv.100 / 必要EXP -20% / 1ターン目与ダメ+25%・ドロップ+10%',
+    levelMastery: {
+      description: '10Lvごと: 追撃+2% / 会心ダメ+4%',
+      per10Lv: { followUpBonus: 2, critDmgBonus: 4 }
+    },
     baseStats: { hp: 11, mp: 4, str: 7, mag: 3, skl: 7, spd: 9, lck: 7, def: 5, res: 3, cha: 5 },
     growthRates: { hp: 65, mp: 30, str: 55, mag: 25, skl: 50, spd: 65, lck: 50, def: 35, res: 20, cha: 35 },
     raceSkills: [
       { unlockLv: 25, name: '野性の勘', description: '先制+12 / 回避+8% / 追撃+8%', effects: { initiativeBonus: 12, evaBonus: 8, followUpBonus: 8 } },
       { unlockLv: 50, name: '疾風連撃', description: '追撃+15% / 会心+10% / 敵撃破時に別敵へ追撃', effects: { followUpBonus: 15, critBonus: 10, beastCleave: true } },
-      { unlockLv: 95, name: '獣王の咆哮', description: '物攻+22% / 会心ダメ+40% / 吸血+10% / HP50%以下で与ダメ+25%', effects: { atkPct: 22, critDmgBonus: 40, lifestealPct: 10, beastFrenzy: true } }
+      { unlockLv: 100, name: '獣王の咆哮', description: '物攻+22% / 会心ダメ+40% / 吸血+10% / HP50%以下で与ダメ+25%', effects: { atkPct: 22, critDmgBonus: 40, lifestealPct: 10, beastFrenzy: true } }
     ]
   },
   dragonkin: {
@@ -146,6 +162,10 @@ export const RACES = {
     thresholdBonusTier: 1,
     traitName: '古竜の寿命',
     traitDescription: '最終上限Lv.120 / 必要EXP +35% / 状態異常耐性+30%・閾値ボーナス+1段階',
+    levelMastery: {
+      description: '10Lvごと: 最大HP+2.5% / 全被ダメ-1% / 物攻+1.5%',
+      per10Lv: { hpPct: 2.5, physDmgRedBonus: 1, magDmgRedBonus: 1, atkPct: 1.5 }
+    },
     baseStats: { hp: 14, mp: 5, str: 9, mag: 6, skl: 5, spd: 4, lck: 5, def: 8, res: 7, cha: 6 },
     growthRates: { hp: 80, mp: 35, str: 65, mag: 40, skl: 45, spd: 30, lck: 40, def: 60, res: 55, cha: 45 },
     raceSkills: [
@@ -164,6 +184,10 @@ export const RACES = {
     familiarBonusMult: 1.5,
     traitName: '星霊の共鳴',
     traitDescription: '最終上限Lv.110 / 必要EXP +15% / 使い魔の戦闘＆成長率ボーナス1.5倍',
+    levelMastery: {
+      description: '10Lvごと: 回復量+3% / 最大MP+2% / 魔攻+1.5%',
+      per10Lv: { healBonusPct: 3, mpPct: 2, magPct: 1.5 }
+    },
     baseStats: { hp: 7, mp: 10, str: 3, mag: 10, skl: 7, spd: 7, lck: 8, def: 2, res: 9, cha: 8 },
     growthRates: { hp: 40, mp: 75, str: 20, mag: 70, skl: 55, spd: 55, lck: 60, def: 20, res: 65, cha: 60 },
     raceSkills: [

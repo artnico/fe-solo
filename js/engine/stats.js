@@ -300,11 +300,23 @@ export function canReclassToTier1(character, targetClassId) {
 }
 
 /**
- * 初期職業（Tier 1）への転職を実行（基礎ステータス半減・レベル1へリセット・職歴記録）
+ * 高レベル転生ボーナスの情報を計算する
+ */
+export function getReclassBonusInfo(character) {
+  const lv = character?.level || 1;
+  const baseKeep = RACES[character?.raceId]?.reclassKeepRatio || 0.8;
+  const lvKeepBonus = Math.min(0.15, Math.floor(lv / 20) * 0.025);
+  const keepRatio = Math.min(0.95, Math.round((baseKeep + lvKeepBonus) * 1000) / 1000);
+  const potentialGain = lv >= 120 ? 1.2 : lv >= 100 ? 0.8 : lv >= 50 ? 0.3 : 0;
+  return { baseKeep, lvKeepBonus, keepRatio, potentialGain };
+}
+
+/**
+ * 初期職業（Tier 1）への転職を実行（レベル1へリセット・高Lv引き継ぎ＆成長率ボーナス・職歴記録）
  */
 export function applyReclassToTier1(character, targetClassId) {
   const check = canReclassToTier1(character, targetClassId);
-  if (!check.ok) return false;
+  if (!check.ok) return { ok: false };
 
   if (!Array.isArray(character.classHistory)) {
     character.classHistory = [character.classId];
@@ -313,9 +325,19 @@ export function applyReclassToTier1(character, targetClassId) {
     character.classHistory.push(character.classId);
   }
 
-  const keepRatio = RACES[character.raceId]?.reclassKeepRatio || 0.8;
+  const info = getReclassBonusInfo(character);
   for (const key of STAT_KEYS) {
-    character.baseStats[key] = Math.max(1, Math.floor((character.baseStats[key] || 1) * keepRatio));
+    character.baseStats[key] = Math.max(1, Math.floor((character.baseStats[key] || 1) * info.keepRatio));
+  }
+
+  let potentialKey = null;
+  if (info.potentialGain > 0) {
+    potentialKey = STAT_KEYS[Math.floor(Math.random() * STAT_KEYS.length)];
+    if (!character.growthBonus) character.growthBonus = {};
+    character.growthBonus[potentialKey] = round1(
+      (character.growthBonus[potentialKey] || 0) + info.potentialGain
+    );
+    character.growthAwakenCount = (character.growthAwakenCount || 0) + 1;
   }
 
   character.reclassCount = (character.reclassCount || 0) + 1;
@@ -325,7 +347,7 @@ export function applyReclassToTier1(character, targetClassId) {
   }
   character.level = 1;
   character.exp = 0;
-  return true;
+  return { ok: true, keepRatio: info.keepRatio, potentialKey, potentialGain: info.potentialGain };
 }
 
 /**
@@ -339,21 +361,45 @@ export function getActiveSkillActivationChance(characterOrUnit, skill, familiar 
   return Math.max(10, Math.min(90, raw));
 }
 
+/**
+ * 種族依存のレベル熟練ボーナス（10Lvごと）を計算する
+ */
+export function getRaceLevelMastery(character) {
+  const race = RACES[character?.raceId];
+  const tier = Math.floor((character?.level || 1) / 10);
+  const effects = {};
+  if (tier > 0 && race?.levelMastery?.per10Lv) {
+    for (const [k, v] of Object.entries(race.levelMastery.per10Lv)) {
+      effects[k] = round1(v * tier);
+    }
+  }
+  return {
+    tier,
+    description: race?.levelMastery?.description || '',
+    effects
+  };
+}
+
 export function getRaceSkillEffects(character) {
   const race = RACES[character?.raceId];
   const lv = character?.level || 1;
   const fx = {};
-  if (!race || !Array.isArray(race.raceSkills)) return fx;
-  for (const sk of race.raceSkills) {
-    if (lv >= sk.unlockLv && sk.effects) {
-      for (const [k, v] of Object.entries(sk.effects)) {
-        if (typeof v === 'boolean') {
-          if (v) fx[k] = true;
-        } else {
-          fx[k] = (fx[k] || 0) + v;
+  if (race && Array.isArray(race.raceSkills)) {
+    for (const sk of race.raceSkills) {
+      if (lv >= sk.unlockLv && sk.effects) {
+        for (const [k, v] of Object.entries(sk.effects)) {
+          if (typeof v === 'boolean') {
+            if (v) fx[k] = true;
+          } else {
+            fx[k] = round1((fx[k] || 0) + v);
+          }
         }
       }
     }
+  }
+  const mastery = getRaceLevelMastery(character);
+  for (const [k, v] of Object.entries(mastery.effects)) {
+    fx[k] = round1((fx[k] || 0) + v);
   }
   return fx;
 }
@@ -443,14 +489,19 @@ export function calculateCombatStats(character, equipArg = null) {
       (1 + magTier * 0.05 + (raceFx.magPct || 0) / 100)
   );
   const physDef = Math.round(
-    s.def * 1.5 + armDef + (accessory?.def || 0) + (famBonus.def || 0) + traitFx.defBonus + (raceFx.defBonus || 0)
+    (s.def * 1.5 + armDef + (accessory?.def || 0) + (famBonus.def || 0) + traitFx.defBonus + (raceFx.defBonus || 0)) *
+      (1 + (raceFx.defPct || 0) / 100)
   );
   const magDef = Math.round(
     s.res * 1.5 + armRes + (accessory?.res || 0) + (famBonus.res || 0) + traitFx.resBonus + (raceFx.resBonus || 0)
   );
 
-  const physDmgReductionPct = defTier * 3 + (passives.physDmgRedBonus || 0) + (famBonus.physDmgRed || 0) + traitFx.physDmgRedBonus + (raceFx.physDmgRedBonus || 0);
-  const magDmgReductionPct = resTier * 3 + (passives.magDmgRedBonus || 0) + (famBonus.magDmgRed || 0) + traitFx.magDmgRedBonus + (raceFx.magDmgRedBonus || 0);
+  const physDmgReductionPct = Math.round(
+    defTier * 3 + (passives.physDmgRedBonus || 0) + (famBonus.physDmgRed || 0) + traitFx.physDmgRedBonus + (raceFx.physDmgRedBonus || 0)
+  );
+  const magDmgReductionPct = Math.round(
+    resTier * 3 + (passives.magDmgRedBonus || 0) + (famBonus.magDmgRed || 0) + traitFx.magDmgRedBonus + (raceFx.magDmgRedBonus || 0)
+  );
 
   const hitRate = Math.round(
     80 + s.skl * 1.5 + s.lck * 0.5 + (weapon.hit || 0) + (accessory?.hit || 0) + traitFx.hitBonus + (raceFx.hitBonus || 0)
@@ -466,7 +517,9 @@ export function calculateCombatStats(character, equipArg = null) {
       traitFx.evaBonus +
       (raceFx.evaBonus || 0)
   );
-  const followUpBonusPct = spdTier * 5 + (passives.followUpBonus || 0) + (famBonus.followUp || 0) + traitFx.followUpBonus + (raceFx.followUpBonus || 0);
+  const followUpBonusPct = Math.round(
+    spdTier * 5 + (passives.followUpBonus || 0) + (famBonus.followUp || 0) + traitFx.followUpBonus + (raceFx.followUpBonus || 0)
+  );
 
   const critRateBase = Math.round(
     s.skl * 1.0 +
@@ -482,14 +535,19 @@ export function calculateCombatStats(character, equipArg = null) {
     150 + s.skl * 0.5 + sklTier * 10 + (passives.critDmgBonus || 0) + traitFx.critDmgBonus + (raceFx.critDmgBonus || 0)
   );
 
-  const physPenPct = physPenThreshold + (passives.physPenBonus || 0) + (famBonus.physPen || 0) + traitFx.physPen + (raceFx.physPenBonus || 0);
-  const magPenPct = magPenThreshold + (passives.magPenBonus || 0) + (famBonus.magPen || 0) + traitFx.magPen + (raceFx.magPenBonus || 0);
+  const physPenPct = Math.round(
+    physPenThreshold + (passives.physPenBonus || 0) + (famBonus.physPen || 0) + traitFx.physPen + (raceFx.physPenBonus || 0)
+  );
+  const magPenPct = Math.round(
+    magPenThreshold + (passives.magPenBonus || 0) + (famBonus.magPen || 0) + traitFx.magPen + (raceFx.magPenBonus || 0)
+  );
 
   const healMultiplierPct = Math.round(
     100 + s.mag * 1.0 + s.cha * 0.5 + (passives.healBonusPct || 0) + (famBonus.healBonus || 0) + traitFx.healBonus + (raceFx.healBonusPct || 0)
   );
-  const counterRatePct =
-    counterThreshold + (passives.counterBonus || 0) + traitFx.counterBonus + (raceFx.counterBonus || 0);
+  const counterRatePct = Math.round(
+    counterThreshold + (passives.counterBonus || 0) + traitFx.counterBonus + (raceFx.counterBonus || 0)
+  );
   const dropRatePct = Math.round(
     100 +
       s.lck * 0.5 +
@@ -502,17 +560,19 @@ export function calculateCombatStats(character, equipArg = null) {
       (race.innateDropBonus || 0)
   );
 
-  const initiativeBonus =
+  const initiativeBonus = Math.round(
     (passives.initiativeBonus || 0) +
-    (accessory?.initiativeBonus || 0) +
-    (famBonus.initiativeBonus || 0) +
-    traitFx.initiativeBonus +
-    (raceFx.initiativeBonus || 0);
+      (accessory?.initiativeBonus || 0) +
+      (famBonus.initiativeBonus || 0) +
+      traitFx.initiativeBonus +
+      (raceFx.initiativeBonus || 0)
+  );
 
-  const skillChanceBonus =
-    Math.round((familiar?.skillChanceBonus || 0) * famMult) +
-    traitFx.skillChanceBonus +
-    (raceFx.skillChanceBonus || 0);
+  const skillChanceBonus = Math.round(
+    (familiar?.skillChanceBonus || 0) * famMult +
+      traitFx.skillChanceBonus +
+      (raceFx.skillChanceBonus || 0)
+  );
   const hateBonus = (passives.hateBonus || 0) + (raceFx.hateBonus || 0);
 
   const attackElement = resolveAttackElement(weapon, traitFx);

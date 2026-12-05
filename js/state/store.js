@@ -744,7 +744,7 @@ class GameStore {
     if (!check.ok) return check;
 
     const targetCls = CLASSES[targetClassId];
-    applyReclassToTier1(char, targetClassId);
+    const reclassRes = applyReclassToTier1(char, targetClassId);
     this.state.stats.reclassCount = (this.state.stats.reclassCount || 0) + 1;
 
     const currentWpn = this.getEquipByUid('weapon', char.equippedWeaponUid);
@@ -757,7 +757,13 @@ class GameStore {
     }
 
     this.save();
-    return { ok: true, reason: '' };
+    return {
+      ok: true,
+      reason: '',
+      keepRatio: reclassRes.keepRatio,
+      potentialKey: reclassRes.potentialKey,
+      potentialGain: reclassRes.potentialGain
+    };
   }
 
   recruitCharacter({ name, raceId, classId, personalityId }) {
