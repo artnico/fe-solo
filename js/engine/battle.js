@@ -12,7 +12,8 @@ import { calculateCombatStats, getActiveSkillActivationChance } from './stats.js
 import {
   generateWeaponInstance,
   generateArmorInstance,
-  generateAccessoryInstance
+  generateAccessoryInstance,
+  generateFamiliarInstance
 } from './loot.js';
 
 const BASE_HATE = [38, 28, 18, 10, 6];
@@ -132,6 +133,8 @@ function createUnitFromMonster(monsterId, index, suffix = '') {
     element: m.element || 'none',
     statusResist: m.statusResist || 0,
     isBoss: Boolean(m.isBoss),
+    isRare: Boolean(m.isRare),
+    rareStarStones: m.rareStarStones || 0,
     statuses: {},
     isDefending: false
   };
@@ -650,14 +653,22 @@ function finalizeBattle(session, result) {
     let starStones = 0;
 
     for (const enemy of session.enemies) {
-      if (Math.random() < (enemy.isBoss ? 0.08 : 0.015)) {
+      if (enemy.isRare && enemy.rareStarStones > 0) {
+        starStones += enemy.rareStarStones;
+      } else if (Math.random() < (enemy.isBoss ? 0.08 : 0.015)) {
         starStones += 1;
       }
       for (const d of enemy.drops || []) {
-        if (Math.random() < d.rate * dropMultiplier) {
+        const effRate =
+          d.kind === 'familiar'
+            ? Math.min(0.15, d.rate * dropMultiplier)
+            : d.rate * dropMultiplier;
+        if (Math.random() < effRate) {
           const dropRarityBonus = (session.areaRarityBonus || 0) + (d.rarityBonus || 0);
           if (d.kind === 'item') {
             droppedItems.push(d.id);
+          } else if (d.kind === 'familiar') {
+            droppedWeapons.push(generateFamiliarInstance(d.id));
           } else if (d.kind === 'armor') {
             droppedWeapons.push(
               generateArmorInstance(d.id, { rarityBonus: dropRarityBonus })

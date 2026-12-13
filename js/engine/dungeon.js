@@ -1,5 +1,6 @@
 import {
   DUNGEONS,
+  MONSTERS,
   THIEF_LINE_CLASSES,
   ITEMS,
   RARITIES
@@ -265,6 +266,20 @@ export class DungeonController {
       encounter = dungeon.normalEncounters[Math.floor(Math.random() * dungeon.normalEncounters.length)];
     }
 
+    if (nodeType !== 'boss' && dungeon?.rareEnemyId) {
+      const rareChance =
+        (dungeon.rareEnemyChance || 0.06) +
+        (nodeType === 'elite' ? 0.04 : 0) +
+        store.getBlessingBonus('rare_enemy_boost');
+      if (Math.random() < rareChance) {
+        encounter = [dungeon.rareEnemyId, ...encounter];
+        rarityBonus += 0.25;
+        this.addLog(
+          `✨ レアエネミー「${MONSTERS[dungeon.rareEnemyId]?.name || dungeon.rareEnemyId}」が乱入した！`
+        );
+      }
+    }
+
     const session = createBattleSession(
       party,
       encounter,
@@ -295,6 +310,9 @@ export class DungeonController {
       this.run.lootBag.killCount = (this.run.lootBag.killCount || 0) + (rw.killCount || 0);
       for (const wpn of rw.droppedWeapons || []) {
         this.run.lootBag.weapons.push(wpn);
+        if (wpn.slot === 'familiar') {
+          this.addLog(`🐾 激レア！ 使い魔「${wpn.name}」を獲得！（バッグへ追加）`);
+        }
       }
       for (const itemId of rw.droppedItems || []) {
         this.run.lootBag.items[itemId] = (this.run.lootBag.items[itemId] || 0) + 1;
@@ -382,8 +400,7 @@ export class DungeonController {
         dungeon?.growthAwakenMax ?? 0.5
       );
       allMsgs.push(...awaken.messages);
-      const clearStoneMap = { goblin_fort: 2, abyss_catacomb: 4, eternal_abyss: 8 };
-      const clearStones = clearStoneMap[dungeon?.id] || 2;
+      const clearStones = dungeon?.clearStarStones || 2;
       store.addStarStones(clearStones);
       allMsgs.push(`💠 ダンジョン踏破報酬：星屑の輝石×${clearStones} を獲得！`);
       allEvents.push(...training.trainingEvents, ...awaken.awakenEvents);

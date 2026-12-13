@@ -1160,7 +1160,12 @@ export const ARMORS = {
   knight_plate: { id: 'knight_plate', name: '騎士のルーン鎧', type: 'heavy_armor', hp: 30, mp: 4, def: 14, res: 10, eva: 0 },
   void_aegis_armor: { id: 'void_aegis_armor', name: '虚無の聖鎧', type: 'heavy_armor', hp: 60, mp: 10, def: 26, res: 20, eva: 2 },
   origin_phantom_coat: { id: 'origin_phantom_coat', name: '原初の幻衣', type: 'light_armor', hp: 38, mp: 12, def: 18, res: 18, eva: 16 },
-  eternal_oracle_robe: { id: 'eternal_oracle_robe', name: '永劫の法衣', type: 'robe', hp: 28, mp: 34, def: 12, res: 28, eva: 12 }
+  eternal_oracle_robe: { id: 'eternal_oracle_robe', name: '永劫の法衣', type: 'robe', hp: 28, mp: 34, def: 12, res: 28, eva: 12 },
+  slime_coat: { id: 'slime_coat', name: '粘液の軽鎧', type: 'light_armor', hp: 14, mp: 4, def: 6, res: 6, eva: 5 },
+  kagura_robe: { id: 'kagura_robe', name: '白狼の神楽衣', type: 'robe', hp: 16, mp: 18, def: 6, res: 15, eva: 10 },
+  cursed_knight_plate: { id: 'cursed_knight_plate', name: '黒騎士の呪鎧', type: 'heavy_armor', hp: 36, mp: 4, def: 16, res: 12, eva: -1 },
+  leviathan_scale_coat: { id: 'leviathan_scale_coat', name: '竜宮の蒼鱗軽鎧', type: 'light_armor', hp: 32, mp: 10, def: 16, res: 16, eva: 14 },
+  origin_god_plate: { id: 'origin_god_plate', name: '原初神の聖鎧', type: 'heavy_armor', hp: 78, mp: 16, def: 32, res: 26, eva: 4 }
 };
 
 // アクセサリーテンプレートマスター
@@ -1179,7 +1184,12 @@ export const ACCESSORIES = {
   astral_ring: { id: 'astral_ring', name: '星幽の指輪', type: 'ring', hp: 10, mp: 18, atk: 0, mag: 10, crit: 10, dropBonus: 15 },
   void_core_ring: { id: 'void_core_ring', name: '虚無核の指輪', type: 'ring', hp: 18, mp: 12, atk: 10, mag: 10, crit: 10, eva: 6 },
   origin_crest_amulet: { id: 'origin_crest_amulet', name: '原初神の護符', type: 'amulet', hp: 40, mp: 20, atk: 8, mag: 8, def: 8, res: 12, dropBonus: 25 },
-  chronos_bracelet: { id: 'chronos_bracelet', name: '時空の腕輪', type: 'bracelet', hp: 22, mp: 14, atk: 7, mag: 7, hit: 10, eva: 10, initiativeBonus: 15 }
+  chronos_bracelet: { id: 'chronos_bracelet', name: '時空の腕輪', type: 'bracelet', hp: 22, mp: 14, atk: 7, mag: 7, hit: 10, eva: 10, initiativeBonus: 15 },
+  crystal_slime_drop: { id: 'crystal_slime_drop', name: '結晶スライムの雫', type: 'amulet', hp: 8, mp: 10, atk: 0, mag: 5, def: 2, res: 6, dropBonus: 5 },
+  war_drum_bracelet: { id: 'war_drum_bracelet', name: '戦鼓の腕輪', type: 'bracelet', hp: 10, mp: 0, atk: 6, mag: 0, hit: 6, crit: 5, initiativeBonus: 8 },
+  crimson_reverse_scale: { id: 'crimson_reverse_scale', name: '紅蓮竜の逆鱗', type: 'amulet', hp: 22, mp: 8, atk: 8, mag: 8, crit: 8, def: 4, res: 4 },
+  void_emperor_ring: { id: 'void_emperor_ring', name: '虚無王の刻印環', type: 'ring', hp: 24, mp: 16, atk: 11, mag: 11, crit: 12, eva: 8, dropBonus: 18 },
+  astral_sea_bracelet: { id: 'astral_sea_bracelet', name: '星海神の腕輪', type: 'bracelet', hp: 34, mp: 20, atk: 12, mag: 12, hit: 14, crit: 12, eva: 12, initiativeBonus: 20 }
 };
 
 // 武器テンプレートマスター
@@ -1229,7 +1239,16 @@ export const WEAPONS = {
   astral_katana: { id: 'astral_katana', name: '妖刀・星斬', type: 'katana', element: 'ice', atk: 35, mag: 8, hit: 20, crit: 26 },
   chronos_dagger: { id: 'chronos_dagger', name: '時空の双短剣', type: 'dagger', element: 'wind', atk: 31, mag: 0, hit: 25, crit: 25 },
   apocalypse_tome: { id: 'apocalypse_tome', name: '終焉の魔導書', type: 'tome', element: 'ice', atk: 0, mag: 38, hit: 20, crit: 16 },
-  origin_staff: { id: 'origin_staff', name: '原初の聖杖', type: 'staff', element: 'water', atk: 8, mag: 36, hit: 25, crit: 14 }
+  origin_staff: { id: 'origin_staff', name: '原初の聖杖', type: 'staff', element: 'water', atk: 8, mag: 36, hit: 25, crit: 14 },
+
+  // ダンジョン固有レアドロップ武器テンプレート
+  goblin_crusher_axe: { id: 'goblin_crusher_axe', name: '蛮族の砕岩斧', type: 'axe', element: 'earth', atk: 19, mag: 0, hit: -2, crit: 12 },
+  tengu_wind_katana: { id: 'tengu_wind_katana', name: '天狗の風切刀', type: 'katana', element: 'wind', atk: 17, mag: 4, hit: 14, crit: 22 },
+  dullahan_ice_lance: { id: 'dullahan_ice_lance', name: '首無騎士の氷槍', type: 'lance', element: 'ice', atk: 24, mag: 6, hit: 12, crit: 14 },
+  crimson_inferno_staff: { id: 'crimson_inferno_staff', name: '紅蓮の業火杖', type: 'staff', element: 'fire', atk: 6, mag: 24, hit: 18, crit: 12 },
+  leviathan_tome: { id: 'leviathan_tome', name: '海神の蒼魔導書', type: 'tome', element: 'water', atk: 0, mag: 32, hit: 18, crit: 14 },
+  dimension_bow: { id: 'dimension_bow', name: '次元穿ちの魔弓', type: 'bow', element: 'thunder', atk: 34, mag: 8, hit: 28, crit: 24 },
+  genesis_judgement_blade: { id: 'genesis_judgement_blade', name: '創世の断罪剣', type: 'sword', element: 'thunder', atk: 46, mag: 18, hit: 22, crit: 24 }
 };
 
 // 特殊アイテム（転職の証など）
@@ -1697,6 +1716,204 @@ export const MONSTERS = {
       { kind: 'accessory', id: 'origin_crest_amulet', rate: 0.50, rarityBonus: 0.8 },
       { kind: 'item', id: 'hero_crest', rate: 0.35 }
     ]
+  },
+
+  // ===== インスタンスダンジョン追加固有モンスター（16種） =====
+  mud_slime: {
+    id: 'mud_slime', name: 'マッドスライム', element: 'earth',
+    level: 4, exp: 25, gold: 26,
+    stats: { hp: 24, mp: 2, str: 10, mag: 4, skl: 7, spd: 6, lck: 5, def: 11, res: 7, cha: 2 },
+    weaponType: 'dagger', atk: 7, mag: 0,
+    drops: [
+      { kind: 'armor', id: 'slime_coat', rate: 0.06, rarityBonus: 0.3 }
+    ]
+  },
+  crystal_slime: {
+    id: 'crystal_slime', name: 'クリスタルスライム', element: 'water', statusResist: 15,
+    level: 6, exp: 36, gold: 44,
+    stats: { hp: 28, mp: 14, str: 7, mag: 16, skl: 10, spd: 9, lck: 7, def: 12, res: 18, cha: 4 },
+    weaponType: 'tome', atk: 0, mag: 13,
+    drops: [
+      { kind: 'accessory', id: 'crystal_slime_drop', rate: 0.08, rarityBonus: 0.4 }
+    ]
+  },
+  goblin_sapper: {
+    id: 'goblin_sapper', name: 'ゴブリン工兵', element: 'fire',
+    level: 7, exp: 42, gold: 48,
+    stats: { hp: 32, mp: 6, str: 16, mag: 8, skl: 14, spd: 14, lck: 7, def: 11, res: 9, cha: 4 },
+    weaponType: 'dagger', atk: 14, mag: 0,
+    drops: [
+      { kind: 'accessory', id: 'war_drum_bracelet', rate: 0.06, rarityBonus: 0.35 }
+    ]
+  },
+  goblin_berserker: {
+    id: 'goblin_berserker', name: 'ゴブリンバーサーカー', element: 'earth', statusResist: 15,
+    level: 9, exp: 58, gold: 66,
+    stats: { hp: 46, mp: 4, str: 24, mag: 4, skl: 13, spd: 13, lck: 7, def: 14, res: 10, cha: 5 },
+    weaponType: 'axe', atk: 20, mag: 0,
+    drops: [
+      { kind: 'weapon', id: 'goblin_crusher_axe', rate: 0.09, rarityBonus: 0.4 },
+      { kind: 'item', id: 'class_crest', rate: 0.025 }
+    ]
+  },
+  shrine_komainu: {
+    id: 'shrine_komainu', name: '古社の狛犬', element: 'earth', statusResist: 20,
+    level: 12, exp: 76, gold: 86,
+    stats: { hp: 56, mp: 10, str: 28, mag: 14, skl: 18, spd: 18, lck: 10, def: 22, res: 18, cha: 6 },
+    weaponType: 'lance', atk: 20, mag: 0,
+    drops: [
+      { kind: 'armor', id: 'kagura_robe', rate: 0.07, rarityBonus: 0.4 }
+    ]
+  },
+  mist_tengu: {
+    id: 'mist_tengu', name: '霧隠れの天狗', element: 'wind', statusResist: 25,
+    level: 14, exp: 95, gold: 110,
+    stats: { hp: 64, mp: 16, str: 30, mag: 22, skl: 24, spd: 28, lck: 12, def: 19, res: 20, cha: 8 },
+    weaponType: 'katana', atk: 24, mag: 0,
+    drops: [
+      { kind: 'weapon', id: 'tengu_wind_katana', rate: 0.08, rarityBonus: 0.45 },
+      { kind: 'item', id: 'class_crest', rate: 0.03 }
+    ]
+  },
+  bone_archer: {
+    id: 'bone_archer', name: 'ボーンアーチャー', element: 'ice', statusResist: 20,
+    level: 18, exp: 128, gold: 140,
+    stats: { hp: 72, mp: 8, str: 36, mag: 10, skl: 28, spd: 24, lck: 10, def: 22, res: 20, cha: 4 },
+    weaponType: 'bow', atk: 28, mag: 0,
+    drops: [
+      { kind: 'armor', id: 'cursed_knight_plate', rate: 0.06, rarityBonus: 0.4 }
+    ]
+  },
+  dullahan: {
+    id: 'dullahan', name: 'デュラハン', element: 'ice', statusResist: 35,
+    level: 21, exp: 175, gold: 205,
+    stats: { hp: 108, mp: 14, str: 44, mag: 20, skl: 26, spd: 22, lck: 12, def: 32, res: 26, cha: 8 },
+    weaponType: 'lance', atk: 34, mag: 0,
+    drops: [
+      { kind: 'weapon', id: 'dullahan_ice_lance', rate: 0.09, rarityBonus: 0.5 },
+      { kind: 'item', id: 'class_crest', rate: 0.04 }
+    ]
+  },
+  inferno_priest: {
+    id: 'inferno_priest', name: '炎獄の竜司祭', element: 'fire', statusResist: 30,
+    level: 28, exp: 265, gold: 295,
+    stats: { hp: 115, mp: 42, str: 20, mag: 58, skl: 28, spd: 24, lck: 14, def: 28, res: 42, cha: 12 },
+    weaponType: 'staff', atk: 8, mag: 44,
+    drops: [
+      { kind: 'weapon', id: 'crimson_inferno_staff', rate: 0.08, rarityBonus: 0.5 },
+      { kind: 'item', id: 'class_crest', rate: 0.04 }
+    ]
+  },
+  magma_wyvern: {
+    id: 'magma_wyvern', name: 'マグマワイバーン', element: 'fire', statusResist: 35,
+    level: 31, exp: 340, gold: 380,
+    stats: { hp: 168, mp: 18, str: 66, mag: 28, skl: 30, spd: 28, lck: 14, def: 44, res: 34, cha: 10 },
+    weaponType: 'axe', atk: 48, mag: 0,
+    drops: [
+      { kind: 'accessory', id: 'crimson_reverse_scale', rate: 0.08, rarityBonus: 0.55 },
+      { kind: 'item', id: 'hero_crest', rate: 0.025 }
+    ]
+  },
+  palace_swordmaiden: {
+    id: 'palace_swordmaiden', name: '竜宮の剣姫', element: 'water', statusResist: 40,
+    level: 38, exp: 495, gold: 560,
+    stats: { hp: 215, mp: 26, str: 80, mag: 38, skl: 42, spd: 44, lck: 20, def: 52, res: 48, cha: 16 },
+    weaponType: 'katana', atk: 56, mag: 0,
+    drops: [
+      { kind: 'armor', id: 'leviathan_scale_coat', rate: 0.08, rarityBonus: 0.55 },
+      { kind: 'item', id: 'hero_crest', rate: 0.03 }
+    ]
+  },
+  deep_leviathan: {
+    id: 'deep_leviathan', name: '深海竜リヴァイア', element: 'water', statusResist: 45,
+    level: 42, exp: 610, gold: 690,
+    stats: { hp: 285, mp: 60, str: 56, mag: 94, skl: 42, spd: 36, lck: 20, def: 60, res: 64, cha: 18 },
+    weaponType: 'tome', atk: 0, mag: 66,
+    drops: [
+      { kind: 'weapon', id: 'leviathan_tome', rate: 0.09, rarityBonus: 0.6 },
+      { kind: 'item', id: 'hero_crest', rate: 0.04 }
+    ]
+  },
+  dimension_automaton: {
+    id: 'dimension_automaton', name: '次元の魔導機兵', element: 'thunder', statusResist: 45,
+    level: 47, exp: 720, gold: 800,
+    stats: { hp: 305, mp: 30, str: 96, mag: 56, skl: 52, spd: 42, lck: 20, def: 68, res: 62, cha: 14 },
+    weaponType: 'bow', atk: 68, mag: 0,
+    drops: [
+      { kind: 'weapon', id: 'dimension_bow', rate: 0.08, rarityBonus: 0.6 },
+      { kind: 'item', id: 'hero_crest', rate: 0.04 }
+    ]
+  },
+  void_reaper: {
+    id: 'void_reaper', name: '虚無の死神', element: 'ice', statusResist: 50,
+    level: 51, exp: 860, gold: 960,
+    stats: { hp: 335, mp: 42, str: 108, mag: 68, skl: 54, spd: 54, lck: 26, def: 66, res: 68, cha: 18 },
+    weaponType: 'dagger', atk: 76, mag: 0,
+    drops: [
+      { kind: 'accessory', id: 'void_emperor_ring', rate: 0.07, rarityBonus: 0.65 },
+      { kind: 'item', id: 'hero_crest', rate: 0.05 }
+    ]
+  },
+  astral_arbiter: {
+    id: 'astral_arbiter', name: '星界の審判者', element: 'thunder', statusResist: 55,
+    level: 56, exp: 1080, gold: 1220,
+    stats: { hp: 390, mp: 54, str: 118, mag: 82, skl: 58, spd: 52, lck: 28, def: 78, res: 76, cha: 24 },
+    weaponType: 'sword', atk: 84, mag: 0,
+    drops: [
+      { kind: 'weapon', id: 'genesis_judgement_blade', rate: 0.07, rarityBonus: 0.7 },
+      { kind: 'accessory', id: 'astral_sea_bracelet', rate: 0.06, rarityBonus: 0.7 },
+      { kind: 'item', id: 'hero_crest', rate: 0.06 }
+    ]
+  },
+  origin_colossus: {
+    id: 'origin_colossus', name: '原初の守護巨神', element: 'earth', statusResist: 60,
+    level: 60, exp: 1280, gold: 1480,
+    stats: { hp: 460, mp: 30, str: 130, mag: 46, skl: 52, spd: 38, lck: 24, def: 92, res: 76, cha: 22 },
+    weaponType: 'axe', atk: 92, mag: 0,
+    drops: [
+      { kind: 'armor', id: 'origin_god_plate', rate: 0.08, rarityBonus: 0.75 },
+      { kind: 'accessory', id: 'astral_sea_bracelet', rate: 0.07, rarityBonus: 0.75 },
+      { kind: 'item', id: 'hero_crest', rate: 0.07 }
+    ]
+  },
+
+  // ===== ダンジョン限定レアエネミー（超低確率で限定使い魔をドロップ） =====
+  platinum_slime: {
+    id: 'platinum_slime', name: '✨ プラチナスライム', element: 'water', statusResist: 60,
+    isRare: true, rareStarStones: 2,
+    level: 10, exp: 420, gold: 600,
+    stats: { hp: 48, mp: 20, str: 16, mag: 20, skl: 20, spd: 32, lck: 30, def: 34, res: 34, cha: 10 },
+    weaponType: 'dagger', atk: 14, mag: 0,
+    drops: [
+      { kind: 'familiar', id: 'platinum_wisp', rate: 0.025 },
+      { kind: 'accessory', id: 'crystal_slime_drop', rate: 0.45, rarityBonus: 0.6 },
+      { kind: 'item', id: 'class_crest', rate: 0.20 }
+    ]
+  },
+  golden_mimic: {
+    id: 'golden_mimic', name: '✨ 黄金のミミック王', element: 'earth', statusResist: 65,
+    isRare: true, rareStarStones: 4,
+    level: 30, exp: 950, gold: 3500,
+    stats: { hp: 185, mp: 30, str: 62, mag: 46, skl: 34, spd: 30, lck: 40, def: 52, res: 48, cha: 16 },
+    weaponType: 'axe', atk: 46, mag: 0,
+    drops: [
+      { kind: 'familiar', id: 'golden_mimic_spirit', rate: 0.02 },
+      { kind: 'accessory', id: 'crimson_reverse_scale', rate: 0.40, rarityBonus: 0.7 },
+      { kind: 'item', id: 'hero_crest', rate: 0.15 }
+    ]
+  },
+  astral_mirage_dragon: {
+    id: 'astral_mirage_dragon', name: '✨ 星界の幻竜アストラ', element: 'thunder', statusResist: 75,
+    isRare: true, rareStarStones: 7,
+    level: 56, exp: 3200, gold: 6000,
+    stats: { hp: 460, mp: 80, str: 118, mag: 116, skl: 58, spd: 56, lck: 45, def: 78, res: 78, cha: 26 },
+    weaponType: 'tome', atk: 0, mag: 82,
+    drops: [
+      { kind: 'familiar', id: 'astral_mirage_drake', rate: 0.015 },
+      { kind: 'weapon', id: 'genesis_judgement_blade', rate: 0.35, rarityBonus: 0.85 },
+      { kind: 'accessory', id: 'astral_sea_bracelet', rate: 0.35, rarityBonus: 0.85 },
+      { kind: 'item', id: 'hero_crest', rate: 0.30 }
+    ]
   }
 };
 
@@ -1824,15 +2041,20 @@ export const DUNGEONS = [
     growthAwakenChance: 0.005,
     growthAwakenMin: 0.1,
     growthAwakenMax: 0.2,
-    description: '静かな草原の地下に広がる湿った洞窟。初心者向けの最初のダンジョン。',
+    clearStarStones: 1,
+    rareEnemyId: 'platinum_slime',
+    rareEnemyChance: 0.06,
+    description: '静かな草原の地下に広がる湿った洞窟。粘液や結晶のスライムが生息する。',
     normalEncounters: [
       ['slime', 'acid_slime'],
+      ['mud_slime', 'acid_slime'],
       ['acid_slime', 'goblin']
     ],
     eliteEncounters: [
+      ['crystal_slime', 'mud_slime', 'acid_slime'],
       ['acid_slime', 'acid_slime', 'goblin_archer']
     ],
-    bossEncounter: ['king_slime', 'acid_slime', 'slime'],
+    bossEncounter: ['king_slime', 'crystal_slime', 'mud_slime'],
     exclusiveLootIds: ['steel_sword', 'water_tome', 'heal_staff'],
     familiarPool: ['gnome', 'sylph'],
     familiarDropRate: 0.04
@@ -1849,18 +2071,21 @@ export const DUNGEONS = [
     growthAwakenChance: 0.006,
     growthAwakenMin: 0.1,
     growthAwakenMax: 0.3,
-    description: 'ゴブリンたちが占拠する古い砦。階層ボスから限定武器「妖魔殺しの剛剣」が狙える。',
+    clearStarStones: 2,
+    rareEnemyId: 'platinum_slime',
+    rareEnemyChance: 0.06,
+    description: 'ゴブリンたちが占拠する古い砦。工兵や狂戦士を退け、限定装備を狙おう。',
     normalEncounters: [
-      ['goblin', 'goblin'],
-      ['goblin', 'goblin_shaman'],
+      ['goblin', 'goblin_sapper'],
+      ['goblin', 'goblin_shaman', 'goblin_sapper'],
       ['goblin', 'goblin_archer', 'goblin_shaman']
     ],
     eliteEncounters: [
-      ['orc_warrior', 'goblin_shaman'],
-      ['wolf', 'goblin_shaman', 'goblin_archer']
+      ['goblin_berserker', 'goblin_shaman'],
+      ['goblin_berserker', 'goblin_sapper', 'goblin_archer']
     ],
-    bossEncounter: ['goblin_king', 'goblin_shaman', 'goblin_archer'],
-    exclusiveLootIds: ['goblin_slayer_blade', 'hunter_bow', 'silver_dagger'],
+    bossEncounter: ['goblin_king', 'goblin_berserker', 'goblin_shaman'],
+    exclusiveLootIds: ['goblin_slayer_blade', 'goblin_crusher_axe', 'hunter_bow', 'silver_dagger'],
     familiarPool: ['salamander', 'sylph', 'fortune_cat'],
     familiarDropRate: 0.06
   },
@@ -1876,18 +2101,21 @@ export const DUNGEONS = [
     growthAwakenChance: 0.008,
     growthAwakenMin: 0.2,
     growthAwakenMax: 0.4,
-    description: '霧の深い森の奥に忘れられた古社。Tier 2 育成中の腕試しに最適。',
+    clearStarStones: 3,
+    rareEnemyId: 'platinum_slime',
+    rareEnemyChance: 0.06,
+    description: '霧の深い森の奥に忘れられた古社。狛犬や天狗が参道を守護している。',
     normalEncounters: [
-      ['wolf', 'cursed_fox'],
+      ['shrine_komainu', 'cursed_fox'],
       ['cursed_fox', 'forest_sprite'],
-      ['treant', 'cursed_fox']
+      ['treant', 'shrine_komainu']
     ],
     eliteEncounters: [
-      ['treant', 'cursed_fox', 'wolf'],
-      ['ruin_guardian', 'cursed_fox']
+      ['mist_tengu', 'shrine_komainu', 'cursed_fox'],
+      ['mist_tengu', 'ruin_guardian', 'cursed_fox']
     ],
-    bossEncounter: ['ancient_spirit_guardian', 'cursed_fox', 'wolf'],
-    exclusiveLootIds: ['arcane_tome', 'saint_staff', 'thunder_katana'],
+    bossEncounter: ['ancient_spirit_guardian', 'mist_tengu', 'shrine_komainu'],
+    exclusiveLootIds: ['arcane_tome', 'saint_staff', 'thunder_katana', 'tengu_wind_katana'],
     familiarPool: ['sylph', 'undine', 'fortune_cat'],
     familiarDropRate: 0.07
   },
@@ -1903,18 +2131,21 @@ export const DUNGEONS = [
     growthAwakenChance: 0.01,
     growthAwakenMin: 0.2,
     growthAwakenMax: 0.5,
-    description: '骸骨騎士とリッチが統べる禁断の地下迷宮。強力な限定装備と「転職の証」が高確率でドロップ。',
+    clearStarStones: 4,
+    rareEnemyId: 'golden_mimic',
+    rareEnemyChance: 0.06,
+    description: '骸骨騎士やデュラハンが彷徨う禁断の地下迷宮。強力な限定装備と「転職の証」を狙える。',
     normalEncounters: [
-      ['skeleton_knight', 'wraith'],
-      ['orc_warrior', 'skeleton_knight', 'wraith'],
+      ['skeleton_knight', 'bone_archer'],
+      ['skeleton_knight', 'bone_archer', 'wraith'],
       ['banshee', 'skeleton_knight', 'wraith']
     ],
     eliteEncounters: [
-      ['ruin_guardian', 'skeleton_knight', 'wraith'],
-      ['stone_golem', 'skeleton_knight', 'wraith']
+      ['dullahan', 'bone_archer', 'wraith'],
+      ['dullahan', 'skeleton_knight', 'wraith']
     ],
-    bossEncounter: ['lich_lord', 'skeleton_knight', 'wraith'],
-    exclusiveLootIds: ['abyssal_grimoire', 'soul_reaper_scythe', 'thunder_katana'],
+    bossEncounter: ['lich_lord', 'dullahan', 'wraith'],
+    exclusiveLootIds: ['abyssal_grimoire', 'soul_reaper_scythe', 'dullahan_ice_lance', 'thunder_katana'],
     familiarPool: ['undine', 'gnome', 'minerva_owl'],
     familiarDropRate: 0.09
   },
@@ -1930,17 +2161,20 @@ export const DUNGEONS = [
     growthAwakenChance: 0.012,
     growthAwakenMin: 0.3,
     growthAwakenMax: 0.6,
-    description: '竜の峰の頂に隠された竜族の聖域。Tier 4 クラスの強敵が立ち塞がる。',
+    clearStarStones: 6,
+    rareEnemyId: 'golden_mimic',
+    rareEnemyChance: 0.06,
+    description: '竜の峰の頂に隠された竜族の聖域。炎獄の竜司祭やマグマワイバーンが立ち塞がる。',
     normalEncounters: [
-      ['crimson_hatchling', 'wyvern'],
+      ['crimson_hatchling', 'inferno_priest'],
       ['crimson_hatchling', 'flame_drake']
     ],
     eliteEncounters: [
-      ['dragon_knight', 'crimson_hatchling'],
-      ['flame_drake', 'dragon_knight', 'storm_harpy']
+      ['magma_wyvern', 'inferno_priest'],
+      ['magma_wyvern', 'dragon_knight', 'crimson_hatchling']
     ],
-    bossEncounter: ['crimson_wyrm', 'dragon_knight', 'crimson_hatchling'],
-    exclusiveLootIds: ['dragon_slayer', 'thunder_katana', 'soul_reaper_scythe'],
+    bossEncounter: ['crimson_wyrm', 'magma_wyvern', 'inferno_priest'],
+    exclusiveLootIds: ['dragon_slayer', 'crimson_inferno_staff', 'thunder_katana', 'soul_reaper_scythe'],
     familiarPool: ['salamander', 'valkyrie_drake', 'minerva_owl'],
     familiarDropRate: 0.1
   },
@@ -1956,17 +2190,20 @@ export const DUNGEONS = [
     growthAwakenChance: 0.015,
     growthAwakenMin: 0.4,
     growthAwakenMax: 0.8,
-    description: '深淵竜バハムートが眠る竜の聖域。伝説・神話級装備と「英雄の証」が狙える。',
+    clearStarStones: 8,
+    rareEnemyId: 'golden_mimic',
+    rareEnemyChance: 0.06,
+    description: '深淵竜バハムートと深海の眷属が眠る竜の聖域。伝説・神話級装備と「英雄の証」が狙える。',
     normalEncounters: [
-      ['abyss_sentinel', 'dragon_knight'],
-      ['abyss_sentinel', 'void_warlock', 'wraith']
+      ['palace_swordmaiden', 'abyss_sentinel'],
+      ['abyss_sentinel', 'void_warlock', 'palace_swordmaiden']
     ],
     eliteEncounters: [
-      ['celestial_warden', 'abyss_sentinel'],
-      ['seraph_knight', 'abyss_sentinel', 'void_warlock']
+      ['deep_leviathan', 'palace_swordmaiden'],
+      ['deep_leviathan', 'seraph_knight', 'void_warlock']
     ],
-    bossEncounter: ['abyss_dragon', 'abyss_sentinel', 'seraph_knight'],
-    exclusiveLootIds: ['dragon_slayer', 'celestial_bow', 'genesis_staff'],
+    bossEncounter: ['abyss_dragon', 'deep_leviathan', 'palace_swordmaiden'],
+    exclusiveLootIds: ['dragon_slayer', 'leviathan_tome', 'celestial_bow', 'genesis_staff'],
     familiarPool: ['valkyrie_drake', 'yggdrasil_sprout', 'minerva_owl'],
     familiarDropRate: 0.12
   },
@@ -1982,17 +2219,20 @@ export const DUNGEONS = [
     growthAwakenChance: 0.018,
     growthAwakenMin: 0.5,
     growthAwakenMax: 0.9,
-    description: '虚無皇帝ゼノスが支配する深層迷宮。神話級装備と隠し職向けの極限育成に挑める。',
+    clearStarStones: 10,
+    rareEnemyId: 'astral_mirage_dragon',
+    rareEnemyChance: 0.06,
+    description: '虚無皇帝ゼノスと次元の魔導機兵が支配する深層迷宮。神話級装備と隠し職向けの極限育成に挑める。',
     normalEncounters: [
-      ['chaos_knight', 'abyss_sentinel'],
-      ['elder_lich', 'chaos_knight', 'void_warlock']
+      ['dimension_automaton', 'chaos_knight'],
+      ['elder_lich', 'dimension_automaton', 'void_warlock']
     ],
     eliteEncounters: [
-      ['void_behemoth', 'chaos_knight'],
-      ['void_behemoth', 'elder_lich', 'seraph_knight']
+      ['void_reaper', 'dimension_automaton'],
+      ['void_reaper', 'void_behemoth', 'elder_lich']
     ],
-    bossEncounter: ['void_emperor', 'chaos_knight', 'elder_lich'],
-    exclusiveLootIds: ['void_breaker', 'chaos_axe', 'apocalypse_tome'],
+    bossEncounter: ['void_emperor', 'void_reaper', 'dimension_automaton'],
+    exclusiveLootIds: ['void_breaker', 'dimension_bow', 'chaos_axe', 'apocalypse_tome'],
     familiarPool: ['valkyrie_drake', 'yggdrasil_sprout', 'minerva_owl'],
     familiarDropRate: 0.14
   },
@@ -2008,17 +2248,20 @@ export const DUNGEONS = [
     growthAwakenChance: 0.02,
     growthAwakenMin: 0.6,
     growthAwakenMax: 1.0,
-    description: '原初神アストラルが待ち受ける真の最終ダンジョン。最上級の神話武具と英雄の証が眠る。',
+    clearStarStones: 14,
+    rareEnemyId: 'astral_mirage_dragon',
+    rareEnemyChance: 0.06,
+    description: '原初神アストラルと守護巨神が待ち受ける真の最終ダンジョン。最上級の神話武具と英雄の証が眠る。',
     normalEncounters: [
-      ['astral_valkyrie', 'chaos_knight'],
-      ['origin_seraph', 'elder_lich', 'void_behemoth']
+      ['astral_arbiter', 'astral_valkyrie'],
+      ['origin_seraph', 'astral_arbiter', 'void_behemoth']
     ],
     eliteEncounters: [
-      ['astral_valkyrie', 'origin_seraph'],
-      ['astral_valkyrie', 'origin_seraph', 'void_behemoth']
+      ['origin_colossus', 'astral_arbiter'],
+      ['origin_colossus', 'astral_valkyrie', 'origin_seraph']
     ],
-    bossEncounter: ['origin_god', 'astral_valkyrie', 'origin_seraph'],
-    exclusiveLootIds: ['origin_lance', 'astral_katana', 'chronos_dagger', 'origin_staff'],
+    bossEncounter: ['origin_god', 'origin_colossus', 'astral_arbiter'],
+    exclusiveLootIds: ['genesis_judgement_blade', 'origin_lance', 'astral_katana', 'chronos_dagger', 'origin_staff'],
     familiarPool: ['valkyrie_drake', 'yggdrasil_sprout', 'minerva_owl'],
     familiarDropRate: 0.16
   }
@@ -2120,6 +2363,39 @@ export const FAMILIARS = {
     skillChanceBonus: 10,
     combatBonus: { hp: 25, mp: 15, healBonus: 10 },
     description: '全基礎ステータスの成長率+4〜5%、HP+25/MP+15、回復量+10%、スキル発動率+10%。'
+  },
+  platinum_wisp: {
+    id: 'platinum_wisp',
+    name: '白金の星精',
+    type: 'spirit',
+    rarity: 'legendary',
+    element: 'wind',
+    growthBonus: { hp: 6, mp: 6, spd: 8, lck: 8 },
+    skillChanceBonus: 12,
+    combatBonus: { eva: 14, initiativeBonus: 14, dropBonus: 20 },
+    description: '【レアエネミー限定】プラチナスライムから極稀に誕生。HP/MP/速さ/幸運成長率UP、回避+14%、先制+14、泥+20%、スキル発動+12%。'
+  },
+  golden_mimic_spirit: {
+    id: 'golden_mimic_spirit',
+    name: '黄金箱の守護精',
+    type: 'beast',
+    rarity: 'mythic',
+    element: 'earth',
+    growthBonus: { hp: 8, str: 6, def: 8, lck: 14, cha: 12 },
+    skillChanceBonus: 10,
+    combatBonus: { hp: 35, def: 16, dropBonus: 55, crit: 10 },
+    description: '【レアエネミー限定】黄金のミミック王から極稀に誕生。幸運+14%・魅力+12%、ドロップ率+55%、HP+35/物防+16/会心+10%。'
+  },
+  astral_mirage_drake: {
+    id: 'astral_mirage_drake',
+    name: '星界の幻竜',
+    type: 'dragon',
+    rarity: 'mythic',
+    element: 'thunder',
+    growthBonus: { hp: 8, mp: 8, str: 8, mag: 8, skl: 8, spd: 8, lck: 6, def: 6, res: 6, cha: 6 },
+    skillChanceBonus: 16,
+    combatBonus: { atk: 24, mag: 24, crit: 12, followUp: 14, physPen: 14, magPen: 14 },
+    description: '【レアエネミー限定】星界の幻竜アストラから極稀に誕生。全基礎ステ成長率+6〜8%、物攻・魔攻+24、会心+12%、追撃+14%、物魔貫通+14%、スキル+16%。'
   }
 };
 
@@ -2414,7 +2690,7 @@ export const STAR_BLESSINGS = [
   {
     id: 'rarity_boost',
     name: '幸運の祝福（レア率UP）',
-    maxLevel: 10,
+    maxLevel: 25,
     baseCost: 5,
     costStep: 3,
     perLevel: 0.03,
@@ -2424,17 +2700,17 @@ export const STAR_BLESSINGS = [
   {
     id: 'battle_speed',
     name: '疾風の加護（戦闘間隔緩和）',
-    maxLevel: 5,
+    maxLevel: 8,
     baseCost: 8,
     costStep: 6,
     perLevel: 100,
     unit: 'ms',
-    formatEffect: lv => `基本戦闘間隔 ${1000 - lv * 100}ms (-${lv * 100}ms)`
+    formatEffect: lv => `基本戦闘間隔 ${Math.max(200, 1000 - lv * 100)}ms (-${lv * 100}ms)`
   },
   {
     id: 'growth_boost',
     name: '成長の祝福（基礎成長率UP）',
-    maxLevel: 10,
+    maxLevel: 30,
     baseCost: 6,
     costStep: 4,
     perLevel: 1,
@@ -2444,7 +2720,7 @@ export const STAR_BLESSINGS = [
   {
     id: 'training_boost',
     name: '極限鍛錬の加護',
-    maxLevel: 10,
+    maxLevel: 25,
     baseCost: 8,
     costStep: 5,
     perLevel: 0.002,
@@ -2454,7 +2730,7 @@ export const STAR_BLESSINGS = [
   {
     id: 'growth_awaken_boost',
     name: '潜在覚醒の加護（成長率育成）',
-    maxLevel: 15,
+    maxLevel: 30,
     baseCost: 8,
     costStep: 5,
     perLevel: 0.005,
@@ -2464,12 +2740,22 @@ export const STAR_BLESSINGS = [
   {
     id: 'exp_gold_boost',
     name: '導きの祝福（EXP & G）',
-    maxLevel: 10,
+    maxLevel: 25,
     baseCost: 4,
     costStep: 3,
     perLevel: 0.1,
     unit: 'mult',
     formatEffect: lv => `獲得EXP・ゴールド +${lv * 10}%`
+  },
+  {
+    id: 'rare_enemy_boost',
+    name: '希少遭遇の加護（レアエネミー）',
+    maxLevel: 15,
+    baseCost: 10,
+    costStep: 6,
+    perLevel: 0.01,
+    unit: 'chance',
+    formatEffect: lv => `ダンジョンのレアエネミー遭遇率 +${lv}%`
   }
 ];
 

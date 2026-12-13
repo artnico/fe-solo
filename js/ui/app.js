@@ -196,6 +196,11 @@ function renderDungeonSection() {
           ).toFixed(1);
           const minG = (d.growthAwakenMin ?? 0.1).toFixed(1);
           const maxG = (d.growthAwakenMax ?? 0.5).toFixed(1);
+          const rareName = d.rareEnemyId ? MONSTERS[d.rareEnemyId]?.name || d.rareEnemyId : '';
+          const curRarePct = (
+            ((d.rareEnemyChance || 0.06) + store.getBlessingBonus('rare_enemy_boost')) *
+            100
+          ).toFixed(1);
           return `
             <div class="cc-option" style="margin-top:8px;">
               <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -208,6 +213,12 @@ function renderDungeonSection() {
               <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">
                 ${escapeHtml(d.description)}<br/>
                 <span style="color:var(--accent-gold);">限定・注目ドロップ: ${escapeHtml(lootNames)}</span><br/>
+                <span style="color:var(--accent-blue);">💠 踏破輝石×${d.clearStarStones || 2}</span>
+                ${
+                  rareName
+                    ? ` ／ <span style="color:#f472b6;">レア遭遇: ${escapeHtml(rareName)} (${curRarePct}%)</span>`
+                    : ''
+                }<br/>
                 <span style="color:#ff9c9c;">踏破鍛錬率: ${curTrainingPct}%（基礎ステ+1）</span><br/>
                 <span style="color:#7dd3fc;">潜在覚醒率: ${curAwakenPct}%（各ステ成長率+${minG}〜${maxG}%）</span>
               </div>

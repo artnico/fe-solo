@@ -93,7 +93,7 @@ export class AutoExploreController {
 
     const mode = store.state.exploreMode;
     const settings = store.state.settings || {};
-    const baseInterval = Math.max(400, 1000 - store.getBlessingBonus('battle_speed'));
+    const baseInterval = Math.max(200, 1000 - store.getBlessingBonus('battle_speed'));
     const stepInterval = settings.debugMode ? Number(settings.battleIntervalMs || baseInterval) : baseInterval;
 
     if (mode === 'fast') {
