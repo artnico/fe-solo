@@ -152,8 +152,10 @@ export function generateWeaponInstance(templateId, options = {}) {
 
   const atk = tpl.atk > 0 ? Math.max(1, Math.round(tpl.atk * rarity.statMult)) : 0;
   const mag = tpl.mag > 0 ? Math.max(1, Math.round(tpl.mag * rarity.statMult)) : 0;
-  const hit = tpl.hit + (rarityId === 'rare' ? 3 : rarityId === 'epic' ? 6 : 0);
-  const crit = tpl.crit + (rarityId === 'rare' ? 2 : rarityId === 'epic' ? 5 : 0);
+  const hitBonusMap = { rare: 3, epic: 6, legendary: 9, mythic: 12 };
+  const critBonusMap = { rare: 2, epic: 5, legendary: 8, mythic: 12 };
+  const hit = tpl.hit + (hitBonusMap[rarityId] || 0);
+  const crit = tpl.crit + (critBonusMap[rarityId] || 0);
 
   return {
     uid: `wpn_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
@@ -254,6 +256,52 @@ export function generateAccessoryInstance(templateId, options = {}) {
     dropBonus,
     initiativeBonus,
     traits: traitIds
+  };
+}
+
+/**
+ * 同一装備内の特性重複（★重ね）による基本性能ブースト倍率を算出する
+ * extraStars = 重複している各特性の (個数 - 1) の合計
+ * 0: x1.0 / 1(★x2): x1.2 / 2(★x3等): x1.5 / 3(★x4等): x1.9 / 4(★x5): x2.4
+ */
+export function getEquipStarBoost(eq) {
+  if (!eq || eq.slot === 'familiar' || !Array.isArray(eq.traits) || eq.traits.length < 2) {
+    return { extraStars: 0, mult: 1, bonusPct: 0 };
+  }
+  const counts = {};
+  for (const tid of eq.traits) {
+    counts[tid] = (counts[tid] || 0) + 1;
+  }
+  let extraStars = 0;
+  for (const count of Object.values(counts)) {
+    if (count >= 2) extraStars += count - 1;
+  }
+  const table = [1.0, 1.2, 1.5, 1.9, 2.4];
+  const mult = extraStars < table.length ? table[extraStars] : 2.4 + (extraStars - 4) * 0.5;
+  return {
+    extraStars,
+    mult,
+    bonusPct: Math.round((mult - 1) * 100)
+  };
+}
+
+/**
+ * ★ブースト適用後の装備基本性能（atk/mag/hp/mp/def/res）を返す
+ */
+export function getEffectiveEquipStats(eq) {
+  const starBoost = getEquipStarBoost(eq);
+  if (!eq || eq.slot === 'familiar') {
+    return { atk: 0, mag: 0, hp: 0, mp: 0, def: 0, res: 0, starBoost };
+  }
+  const scale = v => (v > 0 ? Math.round(v * starBoost.mult) : v || 0);
+  return {
+    atk: scale(eq.atk),
+    mag: scale(eq.mag),
+    hp: scale(eq.hp),
+    mp: scale(eq.mp),
+    def: scale(eq.def),
+    res: scale(eq.res),
+    starBoost
   };
 }
 

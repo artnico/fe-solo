@@ -11,7 +11,7 @@ import {
   getAllowedArmors,
   RARITIES
 } from '../data/masterData.js';
-import { getWeaponTraitEffects } from './loot.js';
+import { getWeaponTraitEffects, getEffectiveEquipStats } from './loot.js';
 
 /**
  * 次のレベルに必要な経験値（種族ごとの必要EXP補正を反映）
@@ -453,12 +453,16 @@ export function calculateCombatStats(character, equipArg = null) {
     famBonus[k] = typeof v === 'number' ? Math.round(v * famMult) : v;
   }
 
-  const wpnAtk = isUnarmed ? weapon.atk || 0 : Math.round((weapon.atk || 0) * equipMult);
-  const wpnMag = isUnarmed ? weapon.mag || 0 : Math.round((weapon.mag || 0) * equipMult);
-  const armHp = armor?.hp ? Math.round(armor.hp * equipMult) : 0;
-  const armMp = armor?.mp ? Math.round(armor.mp * equipMult) : 0;
-  const armDef = armor?.def ? Math.round(armor.def * equipMult) : 0;
-  const armRes = armor?.res ? Math.round(armor.res * equipMult) : 0;
+  const effWeapon = isUnarmed ? { atk: weapon.atk || 0, mag: weapon.mag || 0 } : getEffectiveEquipStats(weapon);
+  const effArmor = getEffectiveEquipStats(armor);
+  const effAccessory = getEffectiveEquipStats(accessory);
+
+  const wpnAtk = isUnarmed ? effWeapon.atk : Math.round(effWeapon.atk * equipMult);
+  const wpnMag = isUnarmed ? effWeapon.mag : Math.round(effWeapon.mag * equipMult);
+  const armHp = effArmor.hp ? Math.round(effArmor.hp * equipMult) : 0;
+  const armMp = effArmor.mp ? Math.round(effArmor.mp * equipMult) : 0;
+  const armDef = effArmor.def ? Math.round(effArmor.def * equipMult) : 0;
+  const armRes = effArmor.res ? Math.round(effArmor.res * equipMult) : 0;
 
   // 閾値ボーナスの計算（竜人は固有特性で+1段階）
   const strTier = Math.floor(s.str / 20) + extraTier;
@@ -473,27 +477,27 @@ export function calculateCombatStats(character, equipArg = null) {
   const counterThreshold = s.skl >= 60 ? 10 : s.skl >= 30 ? 5 : 0;
 
   const maxHp = Math.round(
-    (s.hp * 5 + armHp + (accessory?.hp || 0) + (famBonus.hp || 0) + traitFx.hpBonus) *
+    (s.hp * 5 + armHp + effAccessory.hp + (famBonus.hp || 0) + traitFx.hpBonus) *
       (1 + (raceFx.hpPct || 0) / 100)
   );
   const maxMp = Math.round(
-    (s.mp * 2 + armMp + (accessory?.mp || 0) + (famBonus.mp || 0) + traitFx.mpBonus) *
+    (s.mp * 2 + armMp + effAccessory.mp + (famBonus.mp || 0) + traitFx.mpBonus) *
       (1 + (raceFx.mpPct || 0) / 100)
   );
   const physAtk = Math.round(
-    (s.str * 2.0 + wpnAtk + (accessory?.atk || 0) + (famBonus.atk || 0) + traitFx.atkBonus) *
+    (s.str * 2.0 + wpnAtk + effAccessory.atk + (famBonus.atk || 0) + traitFx.atkBonus) *
       (1 + strTier * 0.05 + (raceFx.atkPct || 0) / 100)
   );
   const magAtk = Math.round(
-    (s.mag * 2.0 + wpnMag + (accessory?.mag || 0) + (famBonus.mag || 0) + traitFx.magBonus) *
+    (s.mag * 2.0 + wpnMag + effAccessory.mag + (famBonus.mag || 0) + traitFx.magBonus) *
       (1 + magTier * 0.05 + (raceFx.magPct || 0) / 100)
   );
   const physDef = Math.round(
-    (s.def * 1.5 + armDef + (accessory?.def || 0) + (famBonus.def || 0) + traitFx.defBonus + (raceFx.defBonus || 0)) *
+    (s.def * 1.5 + armDef + effAccessory.def + (famBonus.def || 0) + traitFx.defBonus + (raceFx.defBonus || 0)) *
       (1 + (raceFx.defPct || 0) / 100)
   );
   const magDef = Math.round(
-    s.res * 1.5 + armRes + (accessory?.res || 0) + (famBonus.res || 0) + traitFx.resBonus + (raceFx.resBonus || 0)
+    s.res * 1.5 + armRes + effAccessory.res + (famBonus.res || 0) + traitFx.resBonus + (raceFx.resBonus || 0)
   );
 
   const physDmgReductionPct = Math.round(
@@ -704,6 +708,7 @@ export function scoreEquipmentForCharacter(character, slot, eq) {
   if (!eq) return -Infinity;
   const role = getCharacterEquipRole(character);
   const fx = getWeaponTraitEffects([eq]);
+  const eff = getEffectiveEquipStats(eq);
   const rarityRank = { common: 1, uncommon: 2, rare: 3, epic: 4, legendary: 5, mythic: 6 };
   let score = 0;
 
@@ -711,7 +716,7 @@ export function scoreEquipmentForCharacter(character, slot, eq) {
     if (role === 'healer') {
       score =
         (eq.type === 'staff' ? 25 : 0) +
-        (eq.mag || 0) * 4 +
+        eff.mag * 4 +
         fx.magBonus * 3.5 +
         fx.healBonus * 1.8 +
         fx.mpBonus * 0.8 +
@@ -720,7 +725,7 @@ export function scoreEquipmentForCharacter(character, slot, eq) {
     } else if (role === 'mage') {
       score =
         (eq.type === 'tome' ? 10 : 0) +
-        (eq.mag || 0) * 4.5 +
+        eff.mag * 4.5 +
         fx.magBonus * 4 +
         fx.magPen * 1.8 +
         (eq.crit || 0) * 0.8 +
@@ -733,7 +738,7 @@ export function scoreEquipmentForCharacter(character, slot, eq) {
         fx.lifestealPct * 0.8;
     } else if (role === 'tank') {
       score =
-        (eq.atk || 0) * 2.8 +
+        eff.atk * 2.8 +
         fx.atkBonus * 2.5 +
         fx.counterBonus * 1.4 +
         fx.lifestealPct * 1.5 +
@@ -746,7 +751,7 @@ export function scoreEquipmentForCharacter(character, slot, eq) {
         fx.skillChanceBonus * 1.0;
     } else {
       score =
-        (eq.atk || 0) * 4.5 +
+        eff.atk * 4.5 +
         fx.atkBonus * 4 +
         fx.physPen * 1.8 +
         (eq.crit || 0) * 1.2 +
@@ -763,11 +768,11 @@ export function scoreEquipmentForCharacter(character, slot, eq) {
   } else if (slot === 'armor') {
     if (role === 'tank') {
       score =
-        (eq.def || 0) * 4.0 +
+        eff.def * 4.0 +
         fx.defBonus * 3.5 +
-        (eq.res || 0) * 3.0 +
+        eff.res * 3.0 +
         fx.resBonus * 2.5 +
-        (eq.hp || 0) * 1.4 +
+        eff.hp * 1.4 +
         fx.hpBonus * 1.4 +
         fx.physDmgRedBonus * 3.5 +
         fx.magDmgRedBonus * 2.5 +
@@ -777,13 +782,13 @@ export function scoreEquipmentForCharacter(character, slot, eq) {
         fx.mpBonus * 0.4;
     } else if (role === 'healer' || role === 'mage') {
       score =
-        (eq.res || 0) * 3.2 +
+        eff.res * 3.2 +
         fx.resBonus * 2.8 +
-        (eq.mp || 0) * 2.0 +
+        eff.mp * 2.0 +
         fx.mpBonus * 2.0 +
-        (eq.def || 0) * 2.2 +
+        eff.def * 2.2 +
         fx.defBonus * 2.0 +
-        (eq.hp || 0) * 1.0 +
+        eff.hp * 1.0 +
         fx.hpBonus * 1.0 +
         (eq.eva || 0) * 1.2 +
         fx.evaBonus * 1.2 +
@@ -793,11 +798,11 @@ export function scoreEquipmentForCharacter(character, slot, eq) {
         fx.initiativeBonus * 0.6;
     } else {
       score =
-        (eq.def || 0) * 2.8 +
+        eff.def * 2.8 +
         fx.defBonus * 2.5 +
-        (eq.res || 0) * 2.2 +
+        eff.res * 2.2 +
         fx.resBonus * 2.0 +
-        (eq.hp || 0) * 1.1 +
+        eff.hp * 1.1 +
         fx.hpBonus * 1.1 +
         (eq.eva || 0) * 1.6 +
         fx.evaBonus * 1.6 +
@@ -811,33 +816,33 @@ export function scoreEquipmentForCharacter(character, slot, eq) {
   } else if (slot === 'accessory') {
     if (role === 'healer') {
       score =
-        (eq.mag || 0) * 3.5 +
+        eff.mag * 3.5 +
         fx.magBonus * 3.5 +
         fx.healBonus * 1.8 +
-        (eq.mp || 0) * 1.6 +
+        eff.mp * 1.6 +
         fx.mpBonus * 1.6 +
-        (eq.hp || 0) * 0.8 +
+        eff.hp * 0.8 +
         fx.hpBonus * 0.8 +
-        (eq.res || 0) * 2.0 +
+        eff.res * 2.0 +
         fx.resBonus * 2.0 +
-        (eq.def || 0) * 1.2 +
+        eff.def * 1.2 +
         fx.defBonus * 1.2 +
         (eq.eva || 0) * 0.8 +
         fx.evaBonus * 0.8 +
         fx.skillChanceBonus * 1.2;
     } else if (role === 'mage') {
       score =
-        (eq.mag || 0) * 4.2 +
+        eff.mag * 4.2 +
         fx.magBonus * 4.0 +
-        (eq.mp || 0) * 1.5 +
+        eff.mp * 1.5 +
         fx.mpBonus * 1.5 +
         (eq.crit || 0) * 0.9 +
         fx.critBonus * 1.1 +
         (eq.hit || 0) * 0.5 +
         fx.hitBonus * 0.6 +
-        (eq.res || 0) * 1.5 +
+        eff.res * 1.5 +
         fx.resBonus * 1.5 +
-        (eq.hp || 0) * 0.7 +
+        eff.hp * 0.7 +
         fx.hpBonus * 0.7 +
         (eq.eva || 0) * 0.8 +
         fx.evaBonus * 0.8 +
@@ -846,22 +851,22 @@ export function scoreEquipmentForCharacter(character, slot, eq) {
         fx.initiativeBonus * 0.6;
     } else if (role === 'tank') {
       score =
-        (eq.hp || 0) * 1.4 +
+        eff.hp * 1.4 +
         fx.hpBonus * 1.4 +
-        (eq.def || 0) * 3.5 +
+        eff.def * 3.5 +
         fx.defBonus * 3.2 +
-        (eq.res || 0) * 2.8 +
+        eff.res * 2.8 +
         fx.resBonus * 2.5 +
         fx.physDmgRedBonus * 3.0 +
         fx.magDmgRedBonus * 2.5 +
-        (eq.atk || 0) * 1.8 +
+        eff.atk * 1.8 +
         fx.atkBonus * 1.8 +
         (eq.eva || 0) * 0.8 +
         fx.evaBonus * 0.8 +
         fx.initiativeBonus * 0.4;
     } else {
       score =
-        (eq.atk || 0) * 4.2 +
+        eff.atk * 4.2 +
         fx.atkBonus * 4.0 +
         (eq.crit || 0) * 1.3 +
         fx.critBonus * 1.4 +
@@ -870,11 +875,11 @@ export function scoreEquipmentForCharacter(character, slot, eq) {
         (eq.eva || 0) * 1.1 +
         fx.evaBonus * 1.1 +
         fx.followUpBonus * 1.4 +
-        (eq.hp || 0) * 0.7 +
+        eff.hp * 0.7 +
         fx.hpBonus * 0.7 +
-        (eq.def || 0) * 1.2 +
+        eff.def * 1.2 +
         fx.defBonus * 1.2 +
-        (eq.res || 0) * 1.0 +
+        eff.res * 1.0 +
         fx.resBonus * 1.0 +
         fx.skillChanceBonus * 1.2 +
         fx.initiativeBonus * 0.8;

@@ -46,7 +46,7 @@ import {
   isLineageTier5Unlocked
 } from '../engine/stats.js';
 import { store } from '../state/store.js';
-import { getTraitRerollCost } from '../engine/loot.js';
+import { getTraitRerollCost, getEffectiveEquipStats } from '../engine/loot.js';
 import { AutoExploreController } from '../engine/explore.js';
 import { dungeonCtrl } from '../engine/dungeon.js';
 
@@ -1104,18 +1104,20 @@ function formatEquipStats(eq) {
   if (eq.slot === 'familiar') {
     return eq.description || '使い魔';
   }
+  const eff = getEffectiveEquipStats(eq);
   const parts = [];
-  if (eq.atk) parts.push(`物攻+${eq.atk}`);
-  if (eq.mag) parts.push(`魔攻+${eq.mag}`);
-  if (eq.hp) parts.push(`HP+${eq.hp}`);
-  if (eq.mp) parts.push(`MP+${eq.mp}`);
-  if (eq.def) parts.push(`物防+${eq.def}`);
-  if (eq.res) parts.push(`魔防+${eq.res}`);
+  if (eff.atk) parts.push(`物攻+${eff.atk}`);
+  if (eff.mag) parts.push(`魔攻+${eff.mag}`);
+  if (eff.hp) parts.push(`HP+${eff.hp}`);
+  if (eff.mp) parts.push(`MP+${eff.mp}`);
+  if (eff.def) parts.push(`物防+${eff.def}`);
+  if (eff.res) parts.push(`魔防+${eff.res}`);
   if (eq.hit) parts.push(`命中+${eq.hit}`);
   if (eq.crit) parts.push(`会心+${eq.crit}`);
   if (eq.eva) parts.push(`回避${eq.eva > 0 ? `+${eq.eva}` : eq.eva}`);
   if (eq.dropBonus) parts.push(`泥+${eq.dropBonus}%`);
   if (eq.initiativeBonus) parts.push(`先制+${eq.initiativeBonus}`);
+  if (eff.starBoost.mult > 1) parts.push(`[★基本+${eff.starBoost.bonusPct}%]`);
   return parts.join(' ');
 }
 
@@ -1176,8 +1178,10 @@ function renderEquipTab() {
     .sort((a, b) => {
       const rDiff = (rarityRank[b.rarity] || 0) - (rarityRank[a.rarity] || 0);
       if (rDiff !== 0) return rDiff;
-      const powerA = (a.atk || 0) + (a.mag || 0) + (a.def || 0) + (a.res || 0);
-      const powerB = (b.atk || 0) + (b.mag || 0) + (b.def || 0) + (b.res || 0);
+      const effA = getEffectiveEquipStats(a);
+      const effB = getEffectiveEquipStats(b);
+      const powerA = effA.atk + effA.mag + effA.def + effA.res;
+      const powerB = effB.atk + effB.mag + effB.def + effB.res;
       return powerB - powerA;
     });
 
@@ -1349,7 +1353,7 @@ function renderEquipTab() {
                       ? `
                         <div style="margin-top:6px;padding:6px 8px;border-top:1px dashed var(--border-color);width:100%;">
                           <div style="font-size:10px;color:var(--accent-gold);margin-bottom:4px;">
-                            🎲 焼き直す特性枠を選択（費用: ${rerollCost.toLocaleString()} G / 同じ特性を引くと★が増加！）
+                            🎲 焼き直す特性枠を選択（費用: ${rerollCost.toLocaleString()} G / 同じ特性を重ねると★増加で特性＆基本性能が大幅強化！）
                           </div>
                           <div style="display:flex;flex-wrap:wrap;gap:4px;">
                             ${eq.traits
