@@ -24,6 +24,7 @@ import {
   CLASSES,
   QUESTS,
   DUNGEONS,
+  AUTO_EXPLORE_MODES,
   STAR_BLESSINGS,
   STAR_EXCHANGES,
   getAllowedArmors
@@ -131,7 +132,9 @@ function createInitialState() {
       completed: []
     },
     unlockedHiddenClasses: [],
-    discoveredDungeons: []
+    discoveredDungeons: [],
+    unlockedAutoExploreModes: ['normal'],
+    selectedAutoExploreMode: 'normal'
   };
 }
 
@@ -230,6 +233,15 @@ function migrateState(parsed) {
   }
   if (!Array.isArray(parsed.discoveredDungeons)) {
     parsed.discoveredDungeons = [];
+  }
+  if (!Array.isArray(parsed.unlockedAutoExploreModes) || !parsed.unlockedAutoExploreModes.includes('normal')) {
+    parsed.unlockedAutoExploreModes = [
+      'normal',
+      ...(Array.isArray(parsed.unlockedAutoExploreModes) ? parsed.unlockedAutoExploreModes : [])
+    ];
+  }
+  if (!parsed.selectedAutoExploreMode || !parsed.unlockedAutoExploreModes.includes(parsed.selectedAutoExploreMode)) {
+    parsed.selectedAutoExploreMode = 'normal';
   }
   for (const [dId, count] of Object.entries(parsed.stats.dungeonClears || {})) {
     if (count > 0 && !parsed.discoveredDungeons.includes(dId)) {
@@ -517,6 +529,49 @@ class GameStore {
     this.state.items[itemId] = have - qty;
     this.save();
     return true;
+  }
+
+  isAutoExploreModeUnlocked(modeId) {
+    return modeId === 'normal' || (this.state.unlockedAutoExploreModes || []).includes(modeId);
+  }
+
+  getSelectedAutoExploreMode() {
+    const id = this.state.selectedAutoExploreMode || 'normal';
+    return AUTO_EXPLORE_MODES.find(m => m.id === id) || AUTO_EXPLORE_MODES[0];
+  }
+
+  setAutoExploreMode(modeId) {
+    const mode = AUTO_EXPLORE_MODES.find(m => m.id === modeId);
+    if (!mode) return { ok: false, reason: '不明な難易度です。' };
+    if (!this.isAutoExploreModeUnlocked(modeId)) {
+      return { ok: false, reason: '未解放の難易度です。' };
+    }
+    this.state.selectedAutoExploreMode = modeId;
+    this.save();
+    return { ok: true, mode };
+  }
+
+  unlockAutoExploreMode(modeId) {
+    const mode = AUTO_EXPLORE_MODES.find(m => m.id === modeId);
+    if (!mode) return { ok: false, reason: '不明な難易度です。' };
+    if (this.isAutoExploreModeUnlocked(modeId)) {
+      this.state.selectedAutoExploreMode = modeId;
+      this.save();
+      return { ok: true, mode };
+    }
+    if (mode.costItemId && !this.consumeItem(mode.costItemId, mode.costQty || 1)) {
+      return {
+        ok: false,
+        reason: `「${ITEMS[mode.costItemId]?.name || mode.costItemId}」が${mode.costQty || 1}個必要です。`
+      };
+    }
+    if (!Array.isArray(this.state.unlockedAutoExploreModes)) {
+      this.state.unlockedAutoExploreModes = ['normal'];
+    }
+    this.state.unlockedAutoExploreModes.push(mode.id);
+    this.state.selectedAutoExploreMode = mode.id;
+    this.save();
+    return { ok: true, mode };
   }
 
   recordDefeat() {

@@ -209,6 +209,7 @@ export function createBattleSession(
     round: 0,
     maxRounds: 20,
     areaRarityBonus,
+    enemyScale: options.enemyScale || null,
     allies,
     enemies,
     turnQueue: [],
@@ -690,9 +691,11 @@ function finalizeBattle(session, result) {
     let starStones = 0;
 
     for (const enemy of session.enemies) {
+      const stoneChance =
+        (enemy.isBoss ? 0.08 : 0.015) + (session.enemyScale?.starStoneBonusChance || 0);
       if (enemy.isRare && enemy.rareStarStones > 0) {
         starStones += enemy.rareStarStones;
-      } else if (Math.random() < (enemy.isBoss ? 0.08 : 0.015)) {
+      } else if (Math.random() < stoneChance) {
         starStones += 1;
       }
       for (const d of enemy.drops || []) {

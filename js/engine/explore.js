@@ -36,14 +36,31 @@ export class AutoExploreController {
     }
     const encounter =
       area.encounters[Math.floor(Math.random() * area.encounters.length)];
-    const rarityBonus = (area.rarityBonus || 0) + store.getBlessingBonus('rarity_boost');
+    const autoMode = store.getSelectedAutoExploreMode();
+    const rarityBonus =
+      (area.rarityBonus || 0) +
+      (autoMode.rarityBonusAdd || 0) +
+      store.getBlessingBonus('rarity_boost');
     this.currentBattle = createBattleSession(
       party,
       encounter,
       c => store.getCharacterEquips(c),
-      rarityBonus
+      rarityBonus,
+      {
+        enemyScale: {
+          hpMult: autoMode.enemyHpMult,
+          atkMult: autoMode.enemyAtkMult,
+          defMult: autoMode.enemyDefMult,
+          spdMult: autoMode.enemySpdMult,
+          expMult: autoMode.expMult,
+          goldMult: autoMode.goldMult,
+          badge: autoMode.badge,
+          starStoneBonusChance: autoMode.starStoneBonusChance || 0
+        }
+      }
     );
-    this.addExploreLog(`⚔️ [${area.name}] で敵グループと遭遇！`);
+    const modeTag = autoMode.badge ? ` / ${autoMode.badge}` : '';
+    this.addExploreLog(`⚔️ [${area.name}${modeTag}] で敵グループと遭遇！`);
     return this.currentBattle;
   }
 

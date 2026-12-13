@@ -20,6 +20,7 @@ import {
   AREAS,
   DUNGEONS,
   DUNGEON_MODES,
+  AUTO_EXPLORE_MODES,
   RANDOM_NAMES,
   ELEMENTS,
   STATUS_EFFECTS,
@@ -561,6 +562,23 @@ function renderAutoExploreSection() {
     .join('');
 
   const modeLabel = mode === 'watch' ? '観戦' : '高速';
+  const autoMode = store.getSelectedAutoExploreMode();
+  const classCrestCount = store.state.items?.class_crest || 0;
+  const heroCrestCount = store.state.items?.hero_crest || 0;
+  const autoModeBtnsHtml = AUTO_EXPLORE_MODES.map(m => {
+    const unlocked = store.isAutoExploreModeUnlocked(m.id);
+    const isSelected = autoMode.id === m.id;
+    if (unlocked) {
+      return `<button class="btn btn-sm ${isSelected ? 'btn-primary' : ''}" data-select-auto-mode="${m.id}">${escapeHtml(m.name)}</button>`;
+    }
+    const icon = m.costItemId === 'class_crest' ? '🏅' : '👑';
+    const canUnlock = (store.state.items?.[m.costItemId] || 0) >= (m.costQty || 1);
+    return `<button class="btn btn-sm" data-unlock-auto-mode="${m.id}" style="${
+      canUnlock
+        ? 'border-color:var(--accent-gold);color:var(--accent-gold);'
+        : 'opacity:0.55;'
+    }">🔒 ${escapeHtml(m.name)} (${icon}×${m.costQty})</button>`;
+  }).join('');
 
   return `
     <section class="card" style="padding:10px 12px;">
@@ -569,6 +587,11 @@ function renderAutoExploreSection() {
           <span style="font-size:13px;font-weight:700;color:var(--accent-gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
             📍 ${escapeHtml(area.name)}（Lv.${area.recommendedLv}〜）
           </span>
+          ${
+            autoMode.badge
+              ? `<span style="font-size:10px;background:rgba(245,158,11,0.16);border:1px solid var(--accent-gold);padding:1px 6px;border-radius:999px;color:var(--accent-gold);flex-shrink:0;">${escapeHtml(autoMode.badge)}</span>`
+              : ''
+          }
           <span style="font-size:10px;background:var(--bg-card-alt);border:1px solid var(--border);padding:1px 6px;border-radius:999px;color:var(--accent-blue);flex-shrink:0;">
             ${modeLabel}
           </span>
@@ -608,6 +631,19 @@ function renderAutoExploreSection() {
       `
           : ''
       }
+
+      <div style="margin-top:8px;padding:7px 8px;border:1px solid var(--border);border-radius:8px;background:rgba(255,255,255,0.02);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px;">
+          <span style="font-size:11px;font-weight:700;color:var(--accent-gold);">🔥 周回難易度（1回解放で恒久）</span>
+          <span style="font-size:10px;color:var(--text-muted);">🏅${classCrestCount} / 👑${heroCrestCount}</span>
+        </div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+          ${autoModeBtnsHtml}
+        </div>
+        <div style="font-size:10px;color:var(--text-muted);margin-top:5px;">
+          ${escapeHtml(autoMode.description)}
+        </div>
+      </div>
 
       <div class="btn-row" style="margin-top:10px;">
         ${
@@ -1747,6 +1783,46 @@ function bindMainEvents() {
       if (explorer.isRunning) {
         explorer.scheduleNextTick();
       }
+      render();
+    });
+  });
+
+  document.querySelectorAll('[data-select-auto-mode]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const res = store.setAutoExploreMode(btn.dataset.selectAutoMode);
+      if (!res.ok) {
+        alert(res.reason);
+        return;
+      }
+      explorer.currentBattle = null;
+      render();
+    });
+  });
+
+  document.querySelectorAll('[data-unlock-auto-mode]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const modeId = btn.dataset.unlockAutoMode;
+      const mode = AUTO_EXPLORE_MODES.find(m => m.id === modeId);
+      if (!mode) return;
+      const itemName = ITEMS[mode.costItemId]?.name || mode.costItemId;
+      const have = store.state.items?.[mode.costItemId] || 0;
+      if (have < (mode.costQty || 1)) {
+        alert(`「${itemName}」が${mode.costQty || 1}個必要です（現在所持: ${have}個）。`);
+        return;
+      }
+      if (
+        !confirm(
+          `自動探索の難易度「${mode.name}」を恒久解放しますか？\n消費: ${itemName} × ${mode.costQty}\n※1度解放すると以降はいつでも自由に切り替えられます。`
+        )
+      ) {
+        return;
+      }
+      const res = store.unlockAutoExploreMode(modeId);
+      if (!res.ok) {
+        alert(res.reason);
+        return;
+      }
+      explorer.currentBattle = null;
       render();
     });
   });
