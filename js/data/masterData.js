@@ -1165,7 +1165,9 @@ export const ARMORS = {
   kagura_robe: { id: 'kagura_robe', name: '白狼の神楽衣', type: 'robe', hp: 16, mp: 18, def: 6, res: 15, eva: 10 },
   cursed_knight_plate: { id: 'cursed_knight_plate', name: '黒騎士の呪鎧', type: 'heavy_armor', hp: 36, mp: 4, def: 16, res: 12, eva: -1 },
   leviathan_scale_coat: { id: 'leviathan_scale_coat', name: '竜宮の蒼鱗軽鎧', type: 'light_armor', hp: 32, mp: 10, def: 16, res: 16, eva: 14 },
-  origin_god_plate: { id: 'origin_god_plate', name: '原初神の聖鎧', type: 'heavy_armor', hp: 78, mp: 16, def: 32, res: 26, eva: 4 }
+  origin_god_plate: { id: 'origin_god_plate', name: '原初神の聖鎧', type: 'heavy_armor', hp: 78, mp: 16, def: 32, res: 26, eva: 4 },
+  trial_valkyrie_armor: { id: 'trial_valkyrie_armor', name: '試練の聖戦鎧', type: 'heavy_armor', hp: 92, mp: 20, def: 38, res: 32, eva: 6 },
+  heroic_astral_mantle: { id: 'heroic_astral_mantle', name: '極限の星天衣', type: 'light_armor', hp: 64, mp: 28, def: 28, res: 30, eva: 24 }
 };
 
 // アクセサリーテンプレートマスター
@@ -1189,7 +1191,8 @@ export const ACCESSORIES = {
   war_drum_bracelet: { id: 'war_drum_bracelet', name: '戦鼓の腕輪', type: 'bracelet', hp: 10, mp: 0, atk: 6, mag: 0, hit: 6, crit: 5, initiativeBonus: 8 },
   crimson_reverse_scale: { id: 'crimson_reverse_scale', name: '紅蓮竜の逆鱗', type: 'amulet', hp: 22, mp: 8, atk: 8, mag: 8, crit: 8, def: 4, res: 4 },
   void_emperor_ring: { id: 'void_emperor_ring', name: '虚無王の刻印環', type: 'ring', hp: 24, mp: 16, atk: 11, mag: 11, crit: 12, eva: 8, dropBonus: 18 },
-  astral_sea_bracelet: { id: 'astral_sea_bracelet', name: '星海神の腕輪', type: 'bracelet', hp: 34, mp: 20, atk: 12, mag: 12, hit: 14, crit: 12, eva: 12, initiativeBonus: 20 }
+  astral_sea_bracelet: { id: 'astral_sea_bracelet', name: '星海神の腕輪', type: 'bracelet', hp: 34, mp: 20, atk: 12, mag: 12, hit: 14, crit: 12, eva: 12, initiativeBonus: 20 },
+  heroic_sovereign_crest: { id: 'heroic_sovereign_crest', name: '英雄王の至宝環', type: 'ring', hp: 48, mp: 28, atk: 18, mag: 18, def: 12, res: 12, crit: 16, eva: 14, dropBonus: 30, initiativeBonus: 22 }
 };
 
 // 武器テンプレートマスター
@@ -1248,7 +1251,9 @@ export const WEAPONS = {
   crimson_inferno_staff: { id: 'crimson_inferno_staff', name: '紅蓮の業火杖', type: 'staff', element: 'fire', atk: 6, mag: 24, hit: 18, crit: 12 },
   leviathan_tome: { id: 'leviathan_tome', name: '海神の蒼魔導書', type: 'tome', element: 'water', atk: 0, mag: 32, hit: 18, crit: 14 },
   dimension_bow: { id: 'dimension_bow', name: '次元穿ちの魔弓', type: 'bow', element: 'thunder', atk: 34, mag: 8, hit: 28, crit: 24 },
-  genesis_judgement_blade: { id: 'genesis_judgement_blade', name: '創世の断罪剣', type: 'sword', element: 'thunder', atk: 46, mag: 18, hit: 22, crit: 24 }
+  genesis_judgement_blade: { id: 'genesis_judgement_blade', name: '創世の断罪剣', type: 'sword', element: 'thunder', atk: 46, mag: 18, hit: 22, crit: 24 },
+  trial_excalibur: { id: 'trial_excalibur', name: '試練の聖剣カリバーン', type: 'sword', element: 'thunder', atk: 52, mag: 22, hit: 24, crit: 28 },
+  heroic_eternal_grimoire: { id: 'heroic_eternal_grimoire', name: '極限の星界聖典', type: 'tome', element: 'ice', atk: 0, mag: 54, hit: 26, crit: 22 }
 };
 
 // 特殊アイテム（転職の証など）
@@ -1914,6 +1919,33 @@ export const MONSTERS = {
       { kind: 'accessory', id: 'astral_sea_bracelet', rate: 0.35, rarityBonus: 0.85 },
       { kind: 'item', id: 'hero_crest', rate: 0.30 }
     ]
+  },
+
+  // ===== 試練・極限ダンジョンモード限定乱入強敵 =====
+  trial_warden: {
+    id: 'trial_warden', name: '🔥 試練の守護者', element: 'thunder', statusResist: 55,
+    isBoss: true, isModeGuardian: true,
+    level: 35, exp: 750, gold: 1200,
+    stats: { hp: 260, mp: 40, str: 72, mag: 56, skl: 38, spd: 34, lck: 20, def: 52, res: 46, cha: 16 },
+    weaponType: 'sword', atk: 52, mag: 0,
+    drops: [
+      { kind: 'weapon', id: 'trial_excalibur', rate: 0.08, rarityBonus: 0.7 },
+      { kind: 'armor', id: 'trial_valkyrie_armor', rate: 0.08, rarityBonus: 0.7 },
+      { kind: 'item', id: 'hero_crest', rate: 0.15 }
+    ]
+  },
+  heroic_phantom: {
+    id: 'heroic_phantom', name: '💀 英雄の幻影', element: 'heatwave', statusResist: 80,
+    isBoss: true, isModeGuardian: true,
+    level: 62, exp: 2400, gold: 4000,
+    stats: { hp: 640, mp: 100, str: 132, mag: 130, skl: 62, spd: 56, lck: 32, def: 88, res: 86, cha: 28 },
+    weaponType: 'tome', atk: 0, mag: 90,
+    drops: [
+      { kind: 'weapon', id: 'heroic_eternal_grimoire', rate: 0.08, rarityBonus: 0.9 },
+      { kind: 'armor', id: 'heroic_astral_mantle', rate: 0.08, rarityBonus: 0.9 },
+      { kind: 'accessory', id: 'heroic_sovereign_crest', rate: 0.06, rarityBonus: 0.95 },
+      { kind: 'familiar', id: 'eternal_star_dragon', rate: 0.02 }
+    ]
   }
 };
 
@@ -2026,6 +2058,76 @@ export const THIEF_LINE_CLASSES = [
   'abyss_reaper',
   'mythic_explorer'
 ];
+
+// ダンジョン挑戦モード（証消費による高難易度化）
+export const DUNGEON_MODES = {
+  normal: {
+    id: 'normal',
+    name: '通常',
+    badge: '',
+    costItemId: null,
+    costQty: 0,
+    enemyHpMult: 1,
+    enemyAtkMult: 1,
+    enemyDefMult: 1,
+    enemySpdMult: 1,
+    expMult: 1,
+    goldMult: 1,
+    stoneMult: 1,
+    stoneBonus: 0,
+    rarityBonusAdd: 0,
+    rareEnemyAdd: 0,
+    trainingMult: 1,
+    awakenMult: 1,
+    awakenGainAdd: 0,
+    bossExtraMonsterId: null,
+    description: '通常難易度（アイテム消費なし）'
+  },
+  trial: {
+    id: 'trial',
+    name: '🔥 試練',
+    badge: '🔥試練',
+    costItemId: 'class_crest',
+    costQty: 1,
+    enemyHpMult: 1.65,
+    enemyAtkMult: 1.35,
+    enemyDefMult: 1.3,
+    enemySpdMult: 1.1,
+    expMult: 1.8,
+    goldMult: 1.8,
+    stoneMult: 1.5,
+    stoneBonus: 1,
+    rarityBonusAdd: 0.35,
+    rareEnemyAdd: 0.05,
+    trainingMult: 1.5,
+    awakenMult: 1.5,
+    awakenGainAdd: 0.1,
+    bossExtraMonsterId: 'trial_warden',
+    description: '転職の証×1消費：敵強化(HP1.65倍/攻1.35倍) / EXP・G1.8倍 / 輝石増量 / レア+0.35 / ボス戦に「試練の守護者」乱入'
+  },
+  heroic: {
+    id: 'heroic',
+    name: '💀 極限',
+    badge: '💀極限',
+    costItemId: 'hero_crest',
+    costQty: 1,
+    enemyHpMult: 2.6,
+    enemyAtkMult: 1.75,
+    enemyDefMult: 1.65,
+    enemySpdMult: 1.25,
+    expMult: 3.0,
+    goldMult: 3.0,
+    stoneMult: 2.0,
+    stoneBonus: 3,
+    rarityBonusAdd: 0.7,
+    rareEnemyAdd: 0.10,
+    trainingMult: 2.0,
+    awakenMult: 2.0,
+    awakenGainAdd: 0.2,
+    bossExtraMonsterId: 'heroic_phantom',
+    description: '英雄の証×1消費：超強敵(HP2.6倍/攻1.75倍) / EXP・G3倍 / 輝石2倍+3 / レア+0.70 / ボス戦に「英雄の幻影」乱入＆限定使い魔'
+  }
+};
 
 // インスタンスダンジョン定義（Phase 3〜4）
 export const DUNGEONS = [
@@ -2396,6 +2498,17 @@ export const FAMILIARS = {
     skillChanceBonus: 16,
     combatBonus: { atk: 24, mag: 24, crit: 12, followUp: 14, physPen: 14, magPen: 14 },
     description: '【レアエネミー限定】星界の幻竜アストラから極稀に誕生。全基礎ステ成長率+6〜8%、物攻・魔攻+24、会心+12%、追撃+14%、物魔貫通+14%、スキル+16%。'
+  },
+  eternal_star_dragon: {
+    id: 'eternal_star_dragon',
+    name: '終焉の星竜',
+    type: 'dragon',
+    rarity: 'mythic',
+    element: 'thunder',
+    growthBonus: { hp: 10, mp: 10, str: 10, mag: 10, skl: 10, spd: 10, lck: 8, def: 8, res: 8, cha: 8 },
+    skillChanceBonus: 20,
+    combatBonus: { atk: 32, mag: 32, crit: 16, followUp: 18, physPen: 18, magPen: 18, dropBonus: 25 },
+    description: '【極限ダンジョン限定】英雄の幻影から極稀に誕生。全基礎ステ成長率+8〜10%、物魔攻+32、会心+16%、追撃+18%、物魔貫通+18%、泥+25%、スキル+20%。'
   }
 };
 

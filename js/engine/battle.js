@@ -79,10 +79,47 @@ function createUnitFromCharacter(char, index, weaponInstance, options = {}) {
   };
 }
 
-function createUnitFromMonster(monsterId, index, suffix = '') {
+function createUnitFromMonster(monsterId, index, suffix = '', enemyScale = null) {
   const m = MONSTERS[monsterId];
-  const s = m.stats;
-  const maxHp = s.hp * 5;
+  let s = { ...m.stats };
+  let baseAtk = m.atk || 0;
+  let baseMag = m.mag || 0;
+  let baseLevel = m.level;
+  let baseExp = m.exp;
+  let baseGold = m.gold;
+
+  if (m.isModeGuardian && enemyScale?.referenceBossId && MONSTERS[enemyScale.referenceBossId]) {
+    const ref = MONSTERS[enemyScale.referenceBossId];
+    const factor = monsterId === 'heroic_phantom' ? 0.95 : 0.85;
+    for (const k of Object.keys(s)) {
+      s[k] = Math.max(4, Math.round((ref.stats[k] || 10) * factor));
+    }
+    if (m.weaponType === 'tome') {
+      baseAtk = 0;
+      baseMag =
+        (ref.mag || 0) > 0
+          ? Math.round(ref.mag * factor)
+          : Math.max(12, Math.round((ref.atk || 15) * factor));
+    } else {
+      baseAtk = Math.round((ref.atk || 0) * factor);
+      baseMag = Math.round((ref.mag || 0) * factor);
+    }
+    baseLevel = ref.level;
+    baseExp = Math.round(ref.exp * 0.9);
+    baseGold = Math.round(ref.gold * 0.9);
+  }
+
+  const hpMult = enemyScale?.hpMult || 1;
+  const atkMult = enemyScale?.atkMult || 1;
+  const defMult = enemyScale?.defMult || 1;
+  const spdMult = enemyScale?.spdMult || 1;
+  const expMult = enemyScale?.expMult || 1;
+  const goldMult = enemyScale?.goldMult || 1;
+
+  s.spd = Math.round(s.spd * spdMult);
+  s.skl = Math.round(s.skl * spdMult);
+
+  const maxHp = Math.round(s.hp * 5 * hpMult);
   const maxMp = s.mp * 2;
   const weaponType = WEAPON_TYPES[m.weaponType] || WEAPON_TYPES.sword;
 
@@ -91,7 +128,7 @@ function createUnitFromMonster(monsterId, index, suffix = '') {
     side: 'enemy',
     sourceId: monsterId,
     name: suffix ? `${m.name}${suffix}` : m.name,
-    className: `Lv.${m.level}`,
+    className: enemyScale?.badge ? `Lv.${baseLevel} ${enemyScale.badge}` : `Lv.${baseLevel}`,
     classId: 'monster',
     personalityId: 'aggressive',
     position: index,
@@ -103,10 +140,10 @@ function createUnitFromMonster(monsterId, index, suffix = '') {
     combat: {
       maxHp,
       maxMp,
-      physAtk: Math.round(s.str * 2.0 + (m.atk || 0)),
-      magAtk: Math.round(s.mag * 2.0 + (m.mag || 0)),
-      physDef: Math.round(s.def * 1.5),
-      magDef: Math.round(s.res * 1.5),
+      physAtk: Math.round((s.str * 2.0 + baseAtk) * atkMult),
+      magAtk: Math.round((s.mag * 2.0 + baseMag) * atkMult),
+      physDef: Math.round(s.def * 1.5 * defMult),
+      magDef: Math.round(s.res * 1.5 * defMult),
       physDmgReductionPct: 0,
       magDmgReductionPct: 0,
       hitRate: Math.round(78 + s.skl * 1.5 + s.lck * 0.5),
@@ -121,14 +158,14 @@ function createUnitFromMonster(monsterId, index, suffix = '') {
       dropRatePct: 100,
       initiativeBonus: 0,
       lifestealPct: 0,
-      weapon: { name: '爪牙', type: m.weaponType, atk: m.atk, mag: m.mag },
+      weapon: { name: '爪牙', type: m.weaponType, atk: baseAtk, mag: baseMag },
       weaponType,
       traitSnipeBackline: false
     },
     passives: {},
     hate: BASE_HATE[index] ?? 10,
-    expReward: m.exp,
-    goldReward: m.gold,
+    expReward: Math.round(baseExp * expMult),
+    goldReward: Math.round(baseGold * goldMult),
     drops: m.drops || [],
     element: m.element || 'none',
     statusResist: m.statusResist || 0,
@@ -165,7 +202,7 @@ export function createBattleSession(
       seen[id] = (seen[id] || 0) + 1;
       suffix = String.fromCharCode(64 + seen[id]);
     }
-    return createUnitFromMonster(id, idx, suffix);
+    return createUnitFromMonster(id, idx, suffix, options.enemyScale || null);
   });
 
   return {

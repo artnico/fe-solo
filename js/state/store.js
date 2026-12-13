@@ -116,7 +116,8 @@ function createInitialState() {
       skipLevelUpPopup: false,
       debugMode: false,
       battleIntervalMs: 1000,
-      expMultiplier: 1
+      expMultiplier: 1,
+      autoSellBelowRarity: 'off'
     },
     stats: {
       totalBattles: 0,
@@ -181,11 +182,12 @@ function migrateState(parsed) {
     parsed.items.hero_crest = 0;
   }
   if (!parsed.settings) {
-    parsed.settings = { skipLevelUpPopup: false, debugMode: false, battleIntervalMs: 1000, expMultiplier: 1 };
+    parsed.settings = { skipLevelUpPopup: false, debugMode: false, battleIntervalMs: 1000, expMultiplier: 1, autoSellBelowRarity: 'off' };
   } else {
     if (parsed.settings.debugMode === undefined) parsed.settings.debugMode = false;
     if (parsed.settings.battleIntervalMs === undefined) parsed.settings.battleIntervalMs = 1000;
     if (parsed.settings.expMultiplier === undefined) parsed.settings.expMultiplier = 1;
+    if (parsed.settings.autoSellBelowRarity === undefined) parsed.settings.autoSellBelowRarity = 'off';
   }
   if (!Array.isArray(parsed.armors)) {
     parsed.armors = [];
@@ -358,11 +360,23 @@ class GameStore {
       }
     }
 
+    let autoSoldCount = 0;
+    let autoSoldGold = 0;
     for (const eq of rewards.droppedWeapons || []) {
+      if (this.shouldAutoSellEquip(eq)) {
+        const price = RARITIES[eq.rarity]?.sellPrice || 20;
+        this.state.gold += price;
+        autoSoldCount += 1;
+        autoSoldGold += price;
+        continue;
+      }
       const slot = eq.slot || 'weapon';
       this.getEquipListBySlot(slot).push(eq);
       const rarityName = RARITIES[eq.rarity]?.name || '';
       messages.push(`🎁 [${rarityName}] ${eq.name} を手に入れた！`);
+    }
+    if (autoSoldCount > 0) {
+      messages.push(`💰 装備${autoSoldCount}個を自動売却 (+${autoSoldGold.toLocaleString()}G)`);
     }
 
     for (const itemId of rewards.droppedItems || []) {
@@ -485,6 +499,24 @@ class GameStore {
     if (!this.state.settings) this.state.settings = {};
     this.state.settings[key] = value;
     this.save();
+  }
+
+  shouldAutoSellEquip(eq) {
+    if (!eq || eq.slot === 'familiar') return false;
+    const threshold = this.state.settings?.autoSellBelowRarity || 'off';
+    if (threshold === 'off') return false;
+    const rank = { common: 1, uncommon: 2, rare: 3, epic: 4, legendary: 5, mythic: 6 };
+    const eqRank = rank[eq.rarity] || 0;
+    const thRank = rank[threshold] || 0;
+    return eqRank > 0 && eqRank <= thRank;
+  }
+
+  consumeItem(itemId, qty = 1) {
+    const have = this.state.items?.[itemId] || 0;
+    if (have < qty) return false;
+    this.state.items[itemId] = have - qty;
+    this.save();
+    return true;
   }
 
   recordDefeat() {

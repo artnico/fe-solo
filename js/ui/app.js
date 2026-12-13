@@ -19,6 +19,7 @@ import {
   MONSTERS,
   AREAS,
   DUNGEONS,
+  DUNGEON_MODES,
   RANDOM_NAMES,
   ELEMENTS,
   STATUS_EFFECTS,
@@ -67,6 +68,22 @@ let equipSubTypeTab = 'all';
 const expandedEquipGroups = new Set();
 let rerollTargetUid = null;
 let autoEquipNotice = '';
+let selectedDungeonMode = 'normal';
+
+const AUTO_SELL_OPTIONS = [
+  { value: 'off', label: 'OFF (全て保持)' },
+  { value: 'common', label: 'コモン以下を自動売却' },
+  { value: 'uncommon', label: 'アンコモン以下を自動売却' },
+  { value: 'rare', label: 'レア以下を自動売却' },
+  { value: 'epic', label: 'エピック以下を自動売却' },
+  { value: 'legendary', label: '伝説以下を自動売却 (神話のみ)' }
+];
+
+function renderAutoSellOptionsHtml(selectedVal) {
+  return AUTO_SELL_OPTIONS.map(
+    o => `<option value="${o.value}" ${selectedVal === o.value ? 'selected' : ''}>${escapeHtml(o.label)}</option>`
+  ).join('');
+}
 
 const tavernDraft = {
   name: RANDOM_NAMES[0],
@@ -157,6 +174,32 @@ function renderDungeonSection() {
     `
       : '';
 
+    const activeMode = DUNGEON_MODES[selectedDungeonMode] || DUNGEON_MODES.normal;
+    const classCrestCount = store.state.items?.class_crest || 0;
+    const heroCrestCount = store.state.items?.hero_crest || 0;
+    const modeSwitchHtml = `
+      <div style="margin-bottom:10px;padding:8px;border:1px solid var(--border);border-radius:8px;background:rgba(255,255,255,0.03);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+          <span style="font-size:11px;font-weight:700;color:var(--accent-gold);">⚔️ 挑戦モード（証を消費して高難度化）</span>
+          <span style="font-size:11px;color:var(--text-muted);">🏅転職の証: <strong>${classCrestCount}</strong> / 👑英雄の証: <strong>${heroCrestCount}</strong></span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          ${Object.values(DUNGEON_MODES)
+            .map(m => {
+              const isSel = selectedDungeonMode === m.id;
+              const needText = m.costItemId
+                ? ` (${m.costItemId === 'class_crest' ? '🏅' : '👑'}×${m.costQty})`
+                : '';
+              return `<button class="btn btn-sm ${isSel ? 'btn-primary' : ''}" data-dungeon-mode="${m.id}">${escapeHtml(m.name)}${needText}</button>`;
+            })
+            .join('')}
+        </div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:6px;">
+          ${escapeHtml(activeMode.description)}
+        </div>
+      </div>
+    `;
+
     return `
       ${summaryHtml}
       <section class="card">
@@ -164,6 +207,7 @@ function renderDungeonSection() {
         <p class="area-desc" style="margin-top:0;margin-bottom:8px;">
           HP/MPを引き継ぎながら分岐マスを進む手動攻略モードです。全滅すると未帰還戦利品の一部を失います。
         </p>
+        ${modeSwitchHtml}
         ${DUNGEONS.map(d => {
           const isDiscovered = store.isDungeonDiscovered(d.id);
           const sourceAreaName = AREAS.find(a => a.id === d.sourceAreaId)?.name || '通常エリア';
@@ -188,32 +232,43 @@ function renderDungeonSection() {
             .join('・');
           const curTrainingPct = (
             ((d.trainingChance ?? 0.01) + store.getBlessingBonus('training_boost')) *
+            (activeMode.trainingMult || 1) *
             100
           ).toFixed(1);
           const curAwakenPct = (
             ((d.growthAwakenChance ?? 0.005) + store.getBlessingBonus('growth_awaken_boost')) *
+            (activeMode.awakenMult || 1) *
             100
           ).toFixed(1);
-          const minG = (d.growthAwakenMin ?? 0.1).toFixed(1);
-          const maxG = (d.growthAwakenMax ?? 0.5).toFixed(1);
+          const minG = ((d.growthAwakenMin ?? 0.1) + (activeMode.awakenGainAdd || 0)).toFixed(1);
+          const maxG = ((d.growthAwakenMax ?? 0.5) + (activeMode.awakenGainAdd || 0)).toFixed(1);
           const rareName = d.rareEnemyId ? MONSTERS[d.rareEnemyId]?.name || d.rareEnemyId : '';
           const curRarePct = (
-            ((d.rareEnemyChance || 0.06) + store.getBlessingBonus('rare_enemy_boost')) *
+            ((d.rareEnemyChance || 0.06) +
+              (activeMode.rareEnemyAdd || 0) +
+              store.getBlessingBonus('rare_enemy_boost')) *
             100
           ).toFixed(1);
+          const clearStonesPreview =
+            Math.round((d.clearStarStones || 2) * (activeMode.stoneMult || 1)) +
+            (activeMode.stoneBonus || 0);
+          const canPayMode =
+            !activeMode.costItemId ||
+            (store.state.items?.[activeMode.costItemId] || 0) >= (activeMode.costQty || 1);
           return `
             <div class="cc-option" style="margin-top:8px;">
               <div style="display:flex;justify-content:space-between;align-items:center;">
                 <div>
                   <strong>${escapeHtml(d.name)}</strong>
+                  ${activeMode.badge ? `<span style="font-size:10px;color:var(--accent-gold);margin-left:4px;">[${activeMode.badge}]</span>` : ''}
                   <span style="font-size:11px;color:var(--accent-blue);margin-left:4px;">推奨Lv.${d.recommendedLv}〜 / 全${d.totalFloors}階層</span>
                 </div>
-                <button class="btn btn-sm btn-primary" data-enter-dungeon="${d.id}">突入</button>
+                <button class="btn btn-sm btn-primary" data-enter-dungeon="${d.id}" ${canPayMode ? '' : 'disabled style="opacity:0.5;cursor:not-allowed;"'}>突入</button>
               </div>
               <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">
                 ${escapeHtml(d.description)}<br/>
                 <span style="color:var(--accent-gold);">限定・注目ドロップ: ${escapeHtml(lootNames)}</span><br/>
-                <span style="color:var(--accent-blue);">💠 踏破輝石×${d.clearStarStones || 2}</span>
+                <span style="color:var(--accent-blue);">💠 踏破輝石×${clearStonesPreview}</span>
                 ${
                   rareName
                     ? ` ／ <span style="color:#f472b6;">レア遭遇: ${escapeHtml(rareName)} (${curRarePct}%)</span>`
@@ -260,7 +315,7 @@ function renderDungeonSection() {
   const statusCard = `
     <section class="card">
       <div class="card-title">
-        <span>🏰 ${escapeHtml(run.dungeonName)} - 第${run.floor}/${run.totalFloors}階層</span>
+        <span>🏰 ${escapeHtml(run.dungeonName)}${run.modeBadge ? ` [${escapeHtml(run.modeBadge)}]` : ''} - 第${run.floor}/${run.totalFloors}階層</span>
         <span style="font-size:11px;color:var(--text-muted)">Step ${Math.min(run.stepIndex + 1, totalSteps)}/${totalSteps}</span>
       </div>
       <div class="dungeon-step-dots">${dotsHtml}</div>
@@ -1182,6 +1237,12 @@ function renderEquipTab() {
         <span>倉庫・装備変更</span>
         <button class="btn btn-sm" id="btn-sell-commons">💰 コモン一括売却</button>
       </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;padding:6px 8px;border:1px solid var(--border);border-radius:6px;background:rgba(255,255,255,0.02);">
+        <span style="font-size:11px;color:var(--text-muted);">🔄 ドロップ時自動売却</span>
+        <select class="select-input" id="select-auto-sell-equip" style="width:auto;padding:3px 8px;font-size:11px;">
+          ${renderAutoSellOptionsHtml(store.state.settings?.autoSellBelowRarity || 'off')}
+        </select>
+      </div>
 
       <div class="equip-cat-tabs">
         <button class="equip-cat-tab ${equipCategoryTab === 'weapon' ? 'active' : ''}" data-equip-cat="weapon">
@@ -1589,10 +1650,21 @@ function bindMainEvents() {
   });
 
   // ダンジョンイベント
+  document.querySelectorAll('[data-dungeon-mode]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      selectedDungeonMode = btn.dataset.dungeonMode;
+      render();
+    });
+  });
+
   document.querySelectorAll('[data-enter-dungeon]').forEach(btn => {
     btn.addEventListener('click', () => {
       lastDungeonSummary = null;
-      dungeonCtrl.startDungeon(btn.dataset.enterDungeon);
+      const res = dungeonCtrl.startDungeon(btn.dataset.enterDungeon, selectedDungeonMode);
+      if (res && !res.ok) {
+        alert(res.reason);
+        return;
+      }
       render();
     });
   });
@@ -1894,6 +1966,11 @@ function bindMainEvents() {
     });
   });
 
+  document.getElementById('select-auto-sell-equip')?.addEventListener('change', e => {
+    store.setSetting('autoSellBelowRarity', e.target.value);
+    render();
+  });
+
   document.getElementById('btn-sell-commons')?.addEventListener('click', () => {
     const res = store.sellAllUnequippedCommons(equipCategoryTab);
     if (res.count === 0) {
@@ -2092,6 +2169,15 @@ function renderModal() {
           </div>
           <div class="setting-row">
             <div>
+              <div style="font-weight:700;font-size:13px;">🔄 ドロップ装備の自動売却</div>
+              <div style="font-size:11px;color:var(--text-muted);">指定レアリティ以下は倉庫に入れず即売却します（使い魔は対象外）</div>
+            </div>
+            <select class="select-input" id="select-auto-sell-modal" style="width:auto;padding:4px 8px;font-size:12px;">
+              ${renderAutoSellOptionsHtml(store.state.settings?.autoSellBelowRarity || 'off')}
+            </select>
+          </div>
+          <div class="setting-row">
+            <div>
               <div style="font-weight:700;font-size:13px;">レベルアップ演出ポップアップ</div>
               <div style="font-size:11px;color:var(--text-muted);">OFFにするとスキップしてテンポ良く周回できます</div>
             </div>
@@ -2166,6 +2252,10 @@ function renderModal() {
     document.getElementById('btn-toggle-lvup-popup')?.addEventListener('click', () => {
       store.setSetting('skipLevelUpPopup', !skipPopup);
       renderModal();
+    });
+    document.getElementById('select-auto-sell-modal')?.addEventListener('change', e => {
+      store.setSetting('autoSellBelowRarity', e.target.value);
+      render();
     });
     document.getElementById('btn-toggle-debug-mode')?.addEventListener('click', () => {
       store.setSetting('debugMode', !debugMode);

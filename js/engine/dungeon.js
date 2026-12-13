@@ -1,5 +1,6 @@
 import {
   DUNGEONS,
+  DUNGEON_MODES,
   MONSTERS,
   THIEF_LINE_CLASSES,
   ITEMS,
@@ -81,10 +82,20 @@ export class DungeonController {
     return store.getPartyCharacters().some(c => THIEF_LINE_CLASSES.includes(c.classId));
   }
 
-  startDungeon(dungeonId) {
+  startDungeon(dungeonId, modeId = 'normal') {
     const dungeon = DUNGEONS.find(d => d.id === dungeonId);
     const party = store.getPartyCharacters();
-    if (!dungeon || party.length === 0) return null;
+    if (!dungeon || party.length === 0) {
+      return { ok: false, reason: 'ダンジョンまたはパーティが無効です。' };
+    }
+
+    const mode = DUNGEON_MODES[modeId] || DUNGEON_MODES.normal;
+    if (mode.costItemId && !store.consumeItem(mode.costItemId, mode.costQty || 1)) {
+      return {
+        ok: false,
+        reason: `「${ITEMS[mode.costItemId]?.name || mode.costItemId}」が${mode.costQty || 1}個必要です。`
+      };
+    }
 
     const partyHpMp = {};
     for (const c of party) {
@@ -92,9 +103,13 @@ export class DungeonController {
       partyHpMp[c.id] = { hp: cs.maxHp, mp: cs.maxMp, maxHp: cs.maxHp, maxMp: cs.maxMp };
     }
 
+    const modeTag = mode.badge ? ` [${mode.badge}]` : '';
     this.run = {
       dungeonId: dungeon.id,
       dungeonName: dungeon.name,
+      modeId: mode.id,
+      modeName: mode.name,
+      modeBadge: mode.badge,
       floor: 1,
       totalFloors: dungeon.totalFloors,
       stepIndex: 0,
@@ -107,9 +122,9 @@ export class DungeonController {
       activeEvent: null,
       lastBattle: null,
       showBattleLog: false,
-      logs: [`🏰 [${dungeon.name}] 第1階層へ突入した！`]
+      logs: [`🏰 [${dungeon.name}${modeTag}] 第1階層へ突入した！`]
     };
-    return this.run;
+    return { ok: true, run: this.run };
   }
 
   getDungeonDef() {
@@ -165,8 +180,9 @@ export class DungeonController {
 
   resolveTreasure() {
     const dungeon = this.getDungeonDef();
+    const mode = DUNGEON_MODES[this.run.modeId] || DUNGEON_MODES.normal;
     const hasThief = this.hasThiefInParty();
-    const bonus = (dungeon?.rarityBonus || 0) + (hasThief ? 0.10 : 0);
+    const bonus = (dungeon?.rarityBonus || 0) + (mode.rarityBonusAdd || 0) + (hasThief ? 0.10 : 0);
 
     // 罠判定（盗賊がいれば完全回避）
     if (!hasThief && Math.random() < 0.25) {
@@ -183,11 +199,19 @@ export class DungeonController {
     const pool = dungeon?.exclusiveLootIds || ['steel_sword', 'hunter_bow'];
     const tplId = pool[Math.floor(Math.random() * pool.length)];
     const wpn = generateWeaponInstance(tplId, { rarityBonus: bonus });
-    const goldFound = 40 + this.run.floor * 30;
+    const goldFound = Math.round((40 + this.run.floor * 30) * (mode.goldMult || 1));
 
-    this.run.lootBag.weapons.push(wpn);
     this.run.lootBag.gold += goldFound;
-    this.addLog(`💎 宝箱から [${RARITIES[wpn.rarity]?.name}] ${wpn.name} と ${goldFound}G を発見！`);
+    if (store.shouldAutoSellEquip(wpn)) {
+      const sellPrice = RARITIES[wpn.rarity]?.sellPrice || 20;
+      this.run.lootBag.gold += sellPrice;
+      this.addLog(
+        `💎 宝箱の [${RARITIES[wpn.rarity]?.name}] ${wpn.name} を自動売却(+${sellPrice}G) ＆ ${goldFound}G を発見！`
+      );
+    } else {
+      this.run.lootBag.weapons.push(wpn);
+      this.addLog(`💎 宝箱から [${RARITIES[wpn.rarity]?.name}] ${wpn.name} と ${goldFound}G を発見！`);
+    }
 
     this.advanceStep();
   }
@@ -230,11 +254,20 @@ export class DungeonController {
         this.addLog('💥 遺物箱の呪いでHPが25%減少した…');
       } else {
         const dungeon = this.getDungeonDef();
+        const mode = DUNGEON_MODES[this.run.modeId] || DUNGEON_MODES.normal;
         const pool = dungeon?.exclusiveLootIds || ['steel_sword'];
         const tplId = pool[Math.floor(Math.random() * pool.length)];
-        const wpn = generateWeaponInstance(tplId, { rarityBonus: (dungeon?.rarityBonus || 0) + 0.15 });
-        this.run.lootBag.weapons.push(wpn);
-        this.addLog(`✨ 遺物箱から [${RARITIES[wpn.rarity]?.name}] ${wpn.name} を獲得！`);
+        const wpn = generateWeaponInstance(tplId, {
+          rarityBonus: (dungeon?.rarityBonus || 0) + (mode.rarityBonusAdd || 0) + 0.15
+        });
+        if (store.shouldAutoSellEquip(wpn)) {
+          const sellPrice = RARITIES[wpn.rarity]?.sellPrice || 20;
+          this.run.lootBag.gold += sellPrice;
+          this.addLog(`✨ 遺物箱の [${RARITIES[wpn.rarity]?.name}] ${wpn.name} を自動売却 (+${sellPrice}G)`);
+        } else {
+          this.run.lootBag.weapons.push(wpn);
+          this.addLog(`✨ 遺物箱から [${RARITIES[wpn.rarity]?.name}] ${wpn.name} を獲得！`);
+        }
       }
     } else if (choiceId === 'careful') {
       this.run.lootBag.gold += 80;
@@ -250,15 +283,22 @@ export class DungeonController {
   startNodeBattle() {
     if (!this.run || this.run.phase !== 'battle_prep') return;
     const dungeon = this.getDungeonDef();
+    const mode = DUNGEON_MODES[this.run.modeId] || DUNGEON_MODES.normal;
     const party = store.getPartyCharacters();
     const nodeType = this.run.activeNode?.type;
 
     let encounter = dungeon.normalEncounters[0];
-    let rarityBonus = dungeon.rarityBonus || 0;
+    let rarityBonus = (dungeon.rarityBonus || 0) + (mode.rarityBonusAdd || 0);
 
     if (nodeType === 'boss') {
-      encounter = dungeon.bossEncounter;
+      encounter = [...dungeon.bossEncounter];
       rarityBonus += 0.15;
+      if (mode.bossExtraMonsterId && MONSTERS[mode.bossExtraMonsterId]) {
+        encounter = [...encounter.slice(0, 3), mode.bossExtraMonsterId];
+        this.addLog(
+          `${mode.badge} 強敵「${MONSTERS[mode.bossExtraMonsterId].name}」がボス戦に乱入した！`
+        );
+      }
     } else if (nodeType === 'elite') {
       encounter = dungeon.eliteEncounters[Math.floor(Math.random() * dungeon.eliteEncounters.length)];
       rarityBonus += 0.08;
@@ -270,6 +310,7 @@ export class DungeonController {
       const rareChance =
         (dungeon.rareEnemyChance || 0.06) +
         (nodeType === 'elite' ? 0.04 : 0) +
+        (mode.rareEnemyAdd || 0) +
         store.getBlessingBonus('rare_enemy_boost');
       if (Math.random() < rareChance) {
         encounter = [dungeon.rareEnemyId, ...encounter];
@@ -287,7 +328,17 @@ export class DungeonController {
       rarityBonus + store.getBlessingBonus('rarity_boost'),
       {
         initialAllyHpMp: this.run.partyHpMp,
-        partyBuffs: this.run.buffs
+        partyBuffs: this.run.buffs,
+        enemyScale: {
+          hpMult: mode.enemyHpMult,
+          atkMult: mode.enemyAtkMult,
+          defMult: mode.enemyDefMult,
+          spdMult: mode.enemySpdMult,
+          expMult: mode.expMult,
+          goldMult: mode.goldMult,
+          badge: mode.badge,
+          referenceBossId: dungeon.bossEncounter[0]
+        }
       }
     );
 
@@ -308,11 +359,23 @@ export class DungeonController {
       this.run.lootBag.exp += rw.exp;
       this.run.lootBag.starStones = (this.run.lootBag.starStones || 0) + (rw.starStones || 0);
       this.run.lootBag.killCount = (this.run.lootBag.killCount || 0) + (rw.killCount || 0);
+      let autoSoldCount = 0;
+      let autoSoldGold = 0;
       for (const wpn of rw.droppedWeapons || []) {
+        if (store.shouldAutoSellEquip(wpn)) {
+          const sellPrice = RARITIES[wpn.rarity]?.sellPrice || 20;
+          this.run.lootBag.gold += sellPrice;
+          autoSoldCount += 1;
+          autoSoldGold += sellPrice;
+          continue;
+        }
         this.run.lootBag.weapons.push(wpn);
         if (wpn.slot === 'familiar') {
           this.addLog(`🐾 激レア！ 使い魔「${wpn.name}」を獲得！（バッグへ追加）`);
         }
+      }
+      if (autoSoldCount > 0) {
+        this.addLog(`💰 不要装備${autoSoldCount}個を自動売却 (+${autoSoldGold}G)`);
       }
       for (const itemId of rw.droppedItems || []) {
         this.run.lootBag.items[itemId] = (this.run.lootBag.items[itemId] || 0) + 1;
@@ -388,19 +451,22 @@ export class DungeonController {
     let allEvents = [...levelUps];
 
     if (isFullClear) {
+      const mode = DUNGEON_MODES[this.run.modeId] || DUNGEON_MODES.normal;
       store.recordDungeonClear(dungeon?.id);
-      const trainingChance = (dungeon?.trainingChance ?? 0.01) + store.getBlessingBonus('training_boost');
+      const trainingChance =
+        ((dungeon?.trainingChance ?? 0.01) + store.getBlessingBonus('training_boost')) *
+        (mode.trainingMult || 1);
       const training = store.applyDungeonTraining(trainingChance);
       allMsgs.push(...training.messages);
       const awakenChance =
-        (dungeon?.growthAwakenChance ?? 0.005) + store.getBlessingBonus('growth_awaken_boost');
-      const awaken = store.applyDungeonGrowthAwaken(
-        awakenChance,
-        dungeon?.growthAwakenMin ?? 0.1,
-        dungeon?.growthAwakenMax ?? 0.5
-      );
+        ((dungeon?.growthAwakenChance ?? 0.005) + store.getBlessingBonus('growth_awaken_boost')) *
+        (mode.awakenMult || 1);
+      const minGain = Math.round(((dungeon?.growthAwakenMin ?? 0.1) + (mode.awakenGainAdd || 0)) * 10) / 10;
+      const maxGain = Math.round(((dungeon?.growthAwakenMax ?? 0.5) + (mode.awakenGainAdd || 0)) * 10) / 10;
+      const awaken = store.applyDungeonGrowthAwaken(awakenChance, minGain, maxGain);
       allMsgs.push(...awaken.messages);
-      const clearStones = dungeon?.clearStarStones || 2;
+      const clearStones =
+        Math.round((dungeon?.clearStarStones || 2) * (mode.stoneMult || 1)) + (mode.stoneBonus || 0);
       store.addStarStones(clearStones);
       allMsgs.push(`💠 ダンジョン踏破報酬：星屑の輝石×${clearStones} を獲得！`);
       allEvents.push(...training.trainingEvents, ...awaken.awakenEvents);
