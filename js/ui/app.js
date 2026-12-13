@@ -48,7 +48,7 @@ import {
 import { store } from '../state/store.js';
 import { getTraitRerollCost, getEffectiveEquipStats } from '../engine/loot.js';
 import { AutoExploreController } from '../engine/explore.js';
-import { dungeonCtrl } from '../engine/dungeon.js';
+import { dungeonCtrl, getEndlessFloorScale } from '../engine/dungeon.js';
 
 let activeTab = 'explore';
 let exploreSubTab = 'auto'; // 'auto' | 'dungeon'
@@ -70,6 +70,7 @@ const expandedEquipGroups = new Set();
 let rerollTargetUid = null;
 let autoEquipNotice = '';
 let selectedDungeonMode = 'normal';
+let selectedEndlessStartFloor = 1;
 
 const AUTO_SELL_OPTIONS = [
   { value: 'off', label: 'OFF (全て保持)' },
@@ -256,20 +257,45 @@ function renderDungeonSection() {
           const canPayMode =
             !activeMode.costItemId ||
             (store.state.items?.[activeMode.costItemId] || 0) >= (activeMode.costQty || 1);
+          const bestFloor = store.state.stats?.endlessBestFloor || 0;
+          const maxEndlessStart = d.isEndless ? Math.floor(bestFloor / 5) * 5 + 1 : 1;
+          if (d.isEndless && selectedEndlessStartFloor > maxEndlessStart) {
+            selectedEndlessStartFloor = maxEndlessStart;
+          }
+          const endlessFloorOptionsHtml =
+            d.isEndless && maxEndlessStart > 1
+              ? (() => {
+                  const opts = [];
+                  for (let f = 1; f <= maxEndlessStart; f += 5) {
+                    opts.push(
+                      `<option value="${f}" ${selectedEndlessStartFloor === f ? 'selected' : ''}>${f}階から開始</option>`
+                    );
+                  }
+                  return `<select class="select-input" id="select-endless-start-floor" style="width:auto;padding:2px 6px;font-size:11px;margin-right:6px;">${opts.join('')}</select>`;
+                })()
+              : '';
+          const floorText = d.isEndless ? '♾️ 無限階層' : `全${d.totalFloors}階層`;
+          const stoneText = d.isEndless
+            ? `💠 毎階層 輝石×${Math.round(4 * (activeMode.stoneMult || 1))}+（5階層毎に+10＆ボーナス武具）`
+            : `💠 踏破輝石×${clearStonesPreview}`;
           return `
             <div class="cc-option" style="margin-top:8px;">
-              <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
                 <div>
                   <strong>${escapeHtml(d.name)}</strong>
                   ${activeMode.badge ? `<span style="font-size:10px;color:var(--accent-gold);margin-left:4px;">[${activeMode.badge}]</span>` : ''}
-                  <span style="font-size:11px;color:var(--accent-blue);margin-left:4px;">推奨Lv.${d.recommendedLv}〜 / 全${d.totalFloors}階層</span>
+                  <span style="font-size:11px;color:var(--accent-blue);margin-left:4px;">推奨Lv.${d.recommendedLv}〜 / ${floorText}</span>
+                  ${d.isEndless ? `<span style="font-size:11px;color:var(--accent-gold);margin-left:4px;">🏆 最高: 第${bestFloor}階層</span>` : ''}
                 </div>
-                <button class="btn btn-sm btn-primary" data-enter-dungeon="${d.id}" ${canPayMode ? '' : 'disabled style="opacity:0.5;cursor:not-allowed;"'}>突入</button>
+                <div style="display:flex;align-items:center;">
+                  ${endlessFloorOptionsHtml}
+                  <button class="btn btn-sm btn-primary" data-enter-dungeon="${d.id}" ${canPayMode ? '' : 'disabled style="opacity:0.5;cursor:not-allowed;"'}>突入</button>
+                </div>
               </div>
               <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">
                 ${escapeHtml(d.description)}<br/>
                 <span style="color:var(--accent-gold);">限定・注目ドロップ: ${escapeHtml(lootNames)}</span><br/>
-                <span style="color:var(--accent-blue);">💠 踏破輝石×${clearStonesPreview}</span>
+                <span style="color:var(--accent-blue);">${stoneText}</span>
                 ${
                   rareName
                     ? ` ／ <span style="color:#f472b6;">レア遭遇: ${escapeHtml(rareName)} (${curRarePct}%)</span>`
@@ -312,17 +338,25 @@ function renderDungeonSection() {
   const bagWeaponCount = bag.weapons.length;
   const bagCrestCount = bag.items.class_crest || 0;
   const bagHeroCrestCount = bag.items.hero_crest || 0;
+  const bagStarStones = bag.starStones || 0;
+  const endlessScaleInfo = run.isEndless ? getEndlessFloorScale(run.floor) : null;
+  const floorLabel = run.isEndless ? `第${run.floor}階層 (∞)` : `第${run.floor}/${run.totalFloors}階層`;
 
   const statusCard = `
     <section class="card">
       <div class="card-title">
-        <span>🏰 ${escapeHtml(run.dungeonName)}${run.modeBadge ? ` [${escapeHtml(run.modeBadge)}]` : ''} - 第${run.floor}/${run.totalFloors}階層</span>
+        <span>🏰 ${escapeHtml(run.dungeonName)}${run.modeBadge ? ` [${escapeHtml(run.modeBadge)}]` : ''} - ${floorLabel}</span>
         <span style="font-size:11px;color:var(--text-muted)">Step ${Math.min(run.stepIndex + 1, totalSteps)}/${totalSteps}</span>
       </div>
       <div class="dungeon-step-dots">${dotsHtml}</div>
+      ${
+        endlessScaleInfo
+          ? `<div style="margin-top:6px;font-size:10px;color:var(--accent-blue);">♾️ 階層補正: HP×${endlessScaleInfo.hpMult} / 攻×${endlessScaleInfo.atkMult} / 防×${endlessScaleInfo.defMult} / 貫通${endlessScaleInfo.penPct}% / 軽減${endlessScaleInfo.dmgRedPct}%</div>`
+          : ''
+      }
       <div class="formation-grid" style="margin-top:8px;">${partyStatusHtml}</div>
       <div style="margin-top:8px;font-size:11px;color:var(--text-muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;">
-        <span>🎒 未帰還: <strong style="color:var(--accent-gold)">${bag.gold}G</strong> / EXP+${bag.exp} / 装備${bagWeaponCount}個${bagCrestCount > 0 ? ` / 🏅${bagCrestCount}` : ''}${bagHeroCrestCount > 0 ? ` / 👑${bagHeroCrestCount}` : ''}</span>
+        <span>🎒 未帰還: <strong style="color:var(--accent-gold)">${bag.gold}G</strong> / EXP+${bag.exp} / 装備${bagWeaponCount}個${bagStarStones > 0 ? ` / 💠${bagStarStones}` : ''}${bagCrestCount > 0 ? ` / 🏅${bagCrestCount}` : ''}${bagHeroCrestCount > 0 ? ` / 👑${bagHeroCrestCount}` : ''}</span>
         ${
           run.buffs.atkPct || run.buffs.defPct || run.buffs.dropPct
             ? `<span style="color:var(--accent-green)">バフ: 攻+${run.buffs.atkPct}% 防+${run.buffs.defPct}% 泥+${run.buffs.dropPct}%</span>`
@@ -409,6 +443,11 @@ function renderDungeonSection() {
         <div class="card-title"><span>👑 第${run.floor}階層ボス撃破！</span></div>
         <p style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">
           このまま次の階層へ挑むか、戦利品を持って安全に帰還するかを選択できます。
+          ${
+            run.isEndless
+              ? `<br/><span style="color:var(--accent-blue);">帰還しても今回突破した${run.clearedFloors}階層分の輝石・鍛錬・潜在覚醒がすべて獲得できます。</span>`
+              : ''
+          }
         </p>
         <div class="btn-row">
           <button class="btn btn-blue" id="btn-dungeon-retreat">🎒 戦利品を持って帰還</button>
@@ -1697,10 +1736,16 @@ function bindMainEvents() {
     });
   });
 
+  document.getElementById('select-endless-start-floor')?.addEventListener('change', e => {
+    selectedEndlessStartFloor = Number(e.target.value) || 1;
+  });
+
   document.querySelectorAll('[data-enter-dungeon]').forEach(btn => {
     btn.addEventListener('click', () => {
       lastDungeonSummary = null;
-      const res = dungeonCtrl.startDungeon(btn.dataset.enterDungeon, selectedDungeonMode);
+      const dId = btn.dataset.enterDungeon;
+      const startFloor = dId === 'endless_abyss' ? selectedEndlessStartFloor : 1;
+      const res = dungeonCtrl.startDungeon(dId, selectedDungeonMode, startFloor);
       if (res && !res.ok) {
         alert(res.reason);
         return;

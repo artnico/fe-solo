@@ -115,6 +115,12 @@ function createUnitFromMonster(monsterId, index, suffix = '', enemyScale = null)
   const spdMult = enemyScale?.spdMult || 1;
   const expMult = enemyScale?.expMult || 1;
   const goldMult = enemyScale?.goldMult || 1;
+  const hitBonus = (m.hitBonus || 0) + (enemyScale?.hitBonus || 0);
+  const critBonus = (m.critBonus || 0) + (enemyScale?.critBonus || 0);
+  const penPct = clamp(0, 60, (m.penPct || 0) + (enemyScale?.penPct || 0));
+  const dmgRedPct = clamp(0, 55, (m.dmgRedPct || 0) + (enemyScale?.dmgRedPct || 0));
+  const followUpBonus = (m.followUpBonus || 0) + (enemyScale?.followUpBonus || 0);
+  baseLevel = Math.max(1, baseLevel + (enemyScale?.levelAdd || 0));
 
   s.spd = Math.round(s.spd * spdMult);
   s.skl = Math.round(s.skl * spdMult);
@@ -144,15 +150,15 @@ function createUnitFromMonster(monsterId, index, suffix = '', enemyScale = null)
       magAtk: Math.round((s.mag * 2.0 + baseMag) * atkMult),
       physDef: Math.round(s.def * 1.5 * defMult),
       magDef: Math.round(s.res * 1.5 * defMult),
-      physDmgReductionPct: 0,
-      magDmgReductionPct: 0,
-      hitRate: Math.round(78 + s.skl * 1.5 + s.lck * 0.5),
+      physDmgReductionPct: dmgRedPct,
+      magDmgReductionPct: dmgRedPct,
+      hitRate: Math.round(78 + s.skl * 1.5 + s.lck * 0.5 + hitBonus),
       evaRate: Math.round(s.spd * 1.5 + s.lck * 0.5),
-      followUpBonusPct: 0,
-      critRateBase: Math.round(s.skl * 1.0 + s.lck * 0.5),
+      followUpBonusPct: followUpBonus,
+      critRateBase: Math.round(s.skl * 1.0 + s.lck * 0.5 + critBonus),
       critDmgPct: 150,
-      physPenPct: 0,
-      magPenPct: 0,
+      physPenPct: penPct,
+      magPenPct: penPct,
       healMultiplierPct: 100,
       counterRatePct: 0,
       dropRatePct: 100,

@@ -42,6 +42,26 @@ const RANDOM_EVENTS = [
   }
 ];
 
+/**
+ * 無限の深淵回廊の階層別スケーリング倍率を算出する
+ */
+export function getEndlessFloorScale(floor = 1) {
+  const f = Math.max(0, (floor || 1) - 1);
+  return {
+    hpMult: Number(Math.pow(1.24, f).toFixed(2)),
+    atkMult: Number(Math.pow(1.13, f).toFixed(2)),
+    defMult: Number(Math.pow(1.11, f).toFixed(2)),
+    spdMult: Number((1 + f * 0.06).toFixed(2)),
+    hitBonus: Math.round(f * 6),
+    penPct: Math.min(55, Math.round(f * 2.5)),
+    dmgRedPct: Math.min(50, Math.round(f * 2)),
+    expMult: Number((1 + f * 0.35).toFixed(2)),
+    goldMult: Number((1 + f * 0.35).toFixed(2)),
+    rarityBonusAdd: Number(Math.min(2.0, f * 0.08).toFixed(2)),
+    levelAdd: f * 5
+  };
+}
+
 function buildFloorSteps(dungeon) {
   const steps = [];
   const totalSteps = dungeon.stepsPerFloor;
@@ -82,7 +102,7 @@ export class DungeonController {
     return store.getPartyCharacters().some(c => THIEF_LINE_CLASSES.includes(c.classId));
   }
 
-  startDungeon(dungeonId, modeId = 'normal') {
+  startDungeon(dungeonId, modeId = 'normal', startFloor = 1) {
     const dungeon = DUNGEONS.find(d => d.id === dungeonId);
     const party = store.getPartyCharacters();
     if (!dungeon || party.length === 0) {
@@ -97,6 +117,13 @@ export class DungeonController {
       };
     }
 
+    const maxStart = dungeon.isEndless
+      ? Math.floor((store.state.stats?.endlessBestFloor || 0) / 5) * 5 + 1
+      : 1;
+    const safeStartFloor = dungeon.isEndless
+      ? Math.max(1, Math.min(maxStart, Number(startFloor) || 1))
+      : 1;
+
     const partyHpMp = {};
     for (const c of party) {
       const cs = calculateCombatStats(c, store.getCharacterEquips(c));
@@ -107,11 +134,14 @@ export class DungeonController {
     this.run = {
       dungeonId: dungeon.id,
       dungeonName: dungeon.name,
+      isEndless: Boolean(dungeon.isEndless),
       modeId: mode.id,
       modeName: mode.name,
       modeBadge: mode.badge,
-      floor: 1,
-      totalFloors: dungeon.totalFloors,
+      floor: safeStartFloor,
+      startFloor: safeStartFloor,
+      clearedFloors: 0,
+      totalFloors: dungeon.isEndless ? null : dungeon.totalFloors,
       stepIndex: 0,
       floorSteps: buildFloorSteps(dungeon),
       partyHpMp,
@@ -122,7 +152,7 @@ export class DungeonController {
       activeEvent: null,
       lastBattle: null,
       showBattleLog: false,
-      logs: [`🏰 [${dungeon.name}${modeTag}] 第1階層へ突入した！`]
+      logs: [`🏰 [${dungeon.name}${modeTag}] 第${safeStartFloor}階層へ突入した！`]
     };
     return { ok: true, run: this.run };
   }
@@ -286,12 +316,29 @@ export class DungeonController {
     const mode = DUNGEON_MODES[this.run.modeId] || DUNGEON_MODES.normal;
     const party = store.getPartyCharacters();
     const nodeType = this.run.activeNode?.type;
+    const endlessScale = dungeon.isEndless ? getEndlessFloorScale(this.run.floor) : null;
 
-    let encounter = dungeon.normalEncounters[0];
-    let rarityBonus = (dungeon.rarityBonus || 0) + (mode.rarityBonusAdd || 0);
+    let normalPool = dungeon.normalEncounters;
+    let elitePool = dungeon.eliteEncounters;
+    let bossPool = [dungeon.bossEncounter];
+    if (dungeon.isEndless && Array.isArray(dungeon.endlessTiers) && dungeon.endlessTiers.length > 0) {
+      const tier = [...dungeon.endlessTiers]
+        .sort((a, b) => (b.minFloor || 1) - (a.minFloor || 1))
+        .find(t => (t.minFloor || 1) <= this.run.floor) || dungeon.endlessTiers[0];
+      if (tier?.normal?.length) normalPool = tier.normal;
+      if (tier?.elite?.length) elitePool = tier.elite;
+      if (tier?.bosses?.length) bossPool = tier.bosses;
+    }
+
+    let encounter = normalPool[0];
+    let rarityBonus =
+      (dungeon.rarityBonus || 0) +
+      (mode.rarityBonusAdd || 0) +
+      (endlessScale?.rarityBonusAdd || 0);
 
     if (nodeType === 'boss') {
-      encounter = [...dungeon.bossEncounter];
+      const pickedBoss = bossPool[Math.floor(Math.random() * bossPool.length)] || dungeon.bossEncounter;
+      encounter = [...pickedBoss];
       rarityBonus += 0.15;
       if (mode.bossExtraMonsterId && MONSTERS[mode.bossExtraMonsterId]) {
         encounter = [...encounter.slice(0, 3), mode.bossExtraMonsterId];
@@ -300,10 +347,10 @@ export class DungeonController {
         );
       }
     } else if (nodeType === 'elite') {
-      encounter = dungeon.eliteEncounters[Math.floor(Math.random() * dungeon.eliteEncounters.length)];
+      encounter = elitePool[Math.floor(Math.random() * elitePool.length)];
       rarityBonus += 0.08;
     } else {
-      encounter = dungeon.normalEncounters[Math.floor(Math.random() * dungeon.normalEncounters.length)];
+      encounter = normalPool[Math.floor(Math.random() * normalPool.length)];
     }
 
     if (nodeType !== 'boss' && dungeon?.rareEnemyId) {
@@ -330,14 +377,18 @@ export class DungeonController {
         initialAllyHpMp: this.run.partyHpMp,
         partyBuffs: this.run.buffs,
         enemyScale: {
-          hpMult: mode.enemyHpMult,
-          atkMult: mode.enemyAtkMult,
-          defMult: mode.enemyDefMult,
-          spdMult: mode.enemySpdMult,
-          expMult: mode.expMult,
-          goldMult: mode.goldMult,
-          badge: mode.badge,
-          referenceBossId: dungeon.bossEncounter[0]
+          hpMult: (mode.enemyHpMult || 1) * (endlessScale?.hpMult || 1),
+          atkMult: (mode.enemyAtkMult || 1) * (endlessScale?.atkMult || 1),
+          defMult: (mode.enemyDefMult || 1) * (endlessScale?.defMult || 1),
+          spdMult: (mode.enemySpdMult || 1) * (endlessScale?.spdMult || 1),
+          hitBonus: (mode.enemyHitBonus || 0) + (endlessScale?.hitBonus || 0),
+          penPct: (mode.enemyPenPct || 0) + (endlessScale?.penPct || 0),
+          dmgRedPct: (mode.enemyDmgRedPct || 0) + (endlessScale?.dmgRedPct || 0),
+          expMult: (mode.expMult || 1) * (endlessScale?.expMult || 1),
+          goldMult: (mode.goldMult || 1) * (endlessScale?.goldMult || 1),
+          levelAdd: endlessScale?.levelAdd || 0,
+          badge: dungeon.isEndless ? `${mode.badge ? `${mode.badge} ` : ''}∞${this.run.floor}F` : mode.badge,
+          referenceBossId: encounter[0] || dungeon.bossEncounter[0]
         }
       }
     );
@@ -384,16 +435,59 @@ export class DungeonController {
         this.run.activeNode?.type === 'boss' &&
         dungeon?.familiarPool?.length > 0
       ) {
-        const dropRate =
-          (dungeon.familiarDropRate || 0.06) *
-          (this.run.floor >= this.run.totalFloors ? 1.5 : 1.0);
+        const dropRate = this.run.isEndless
+          ? (dungeon.familiarDropRate || 0.08) * (this.run.floor % 5 === 0 ? 1.8 : 0.7)
+          : (dungeon.familiarDropRate || 0.06) *
+            (this.run.floor >= this.run.totalFloors ? 1.5 : 1.0);
         if (Math.random() < dropRate) {
           const tplId =
-            dungeon.familiarPool[Math.floor(Math.random() * dungeon.familiarPool.length)];
+            this.run.isEndless &&
+            this.run.floor >= 5 &&
+            dungeon.familiarPool.includes('eternity_ouroboros') &&
+            Math.random() < 0.5
+              ? 'eternity_ouroboros'
+              : dungeon.familiarPool[Math.floor(Math.random() * dungeon.familiarPool.length)];
           const fam = generateFamiliarInstance(tplId);
           this.run.lootBag.weapons.push(fam);
           this.addLog(`🐾 希少な使い魔「${fam.name}」が仲間になりたそうにこちらを見ている！（バッグへ追加）`);
         }
+      }
+      if (this.run.isEndless && this.run.activeNode?.type === 'boss') {
+        this.run.clearedFloors = (this.run.clearedFloors || 0) + 1;
+        const isMilestone = this.run.floor % 5 === 0;
+        const floorStones =
+          Math.round((4 + Math.floor(this.run.floor * 0.8)) * (mode.stoneMult || 1)) +
+          (isMilestone ? 10 : 0);
+        this.run.lootBag.starStones = (this.run.lootBag.starStones || 0) + floorStones;
+        this.addLog(`💠 第${this.run.floor}階層踏破報酬：星屑の輝石×${floorStones}（バッグへ追加）`);
+        if (isMilestone && dungeon?.exclusiveLootIds?.length > 0) {
+          const tplId =
+            dungeon.exclusiveLootIds[Math.floor(Math.random() * dungeon.exclusiveLootIds.length)];
+          const bonusWpn = generateWeaponInstance(tplId, {
+            rarityBonus: rarityBonus + store.getBlessingBonus('rarity_boost') + 0.35
+          });
+          if (store.shouldAutoSellEquip(bonusWpn)) {
+            const sellPrice = RARITIES[bonusWpn.rarity]?.sellPrice || 20;
+            this.run.lootBag.gold += sellPrice;
+            this.addLog(
+              `🌟 5階層突破報酬 [${RARITIES[bonusWpn.rarity]?.name}] ${bonusWpn.name} を自動売却 (+${sellPrice}G)`
+            );
+          } else {
+            this.run.lootBag.weapons.push(bonusWpn);
+            this.addLog(`🌟 5階層突破報酬！ [${RARITIES[bonusWpn.rarity]?.name}] ${bonusWpn.name} を獲得！`);
+          }
+        }
+        const rec = store.recordEndlessFloor(this.run.floor);
+        if (rec.isNewRecord) {
+          this.addLog(`🏆 無限回廊 最高到達記録を更新！（第${this.run.floor}階層）`);
+        }
+        for (const hpMp of Object.values(this.run.partyHpMp)) {
+          if (hpMp.hp > 0) {
+            hpMp.hp = Math.min(hpMp.maxHp, hpMp.hp + Math.round(hpMp.maxHp * 0.25));
+            hpMp.mp = Math.min(hpMp.maxMp, hpMp.mp + Math.round(hpMp.maxMp * 0.25));
+          }
+        }
+        this.addLog('✨ 階層突破の加護で生存メンバーのHP/MPが25%回復！');
       }
       this.addLog(`⚔️ 勝利！ (未帰還戦利品: +${rw.gold}G / EXP+${rw.exp})`);
       this.run.phase = 'battle_result';
@@ -406,7 +500,7 @@ export class DungeonController {
   confirmBattleResult() {
     if (!this.run || this.run.phase !== 'battle_result') return;
     if (this.run.activeNode?.type === 'boss') {
-      if (this.run.floor >= this.run.totalFloors) {
+      if (!this.run.isEndless && this.run.floor >= this.run.totalFloors) {
         this.run.phase = 'dungeon_clear';
       } else {
         this.run.phase = 'floor_clear';
@@ -436,6 +530,8 @@ export class DungeonController {
   retreatWithLoot() {
     if (!this.run) return null;
     const isFullClear = this.run.phase === 'dungeon_clear';
+    const isDefeat = this.run.phase === 'defeat';
+    const isEndlessSuccess = Boolean(this.run.isEndless && (this.run.clearedFloors || 0) > 0 && !isDefeat);
     const dungeon = this.getDungeonDef();
     const bag = this.run.lootBag;
     const rewardObj = {
@@ -450,25 +546,36 @@ export class DungeonController {
     let allMsgs = [...messages];
     let allEvents = [...levelUps];
 
-    if (isFullClear) {
+    if (isFullClear || isEndlessSuccess) {
       const mode = DUNGEON_MODES[this.run.modeId] || DUNGEON_MODES.normal;
       store.recordDungeonClear(dungeon?.id);
+      const endlessBonusMult = isEndlessSuccess
+        ? 1 + Math.min(this.run.clearedFloors - 1, 8) * 0.25
+        : 1;
       const trainingChance =
         ((dungeon?.trainingChance ?? 0.01) + store.getBlessingBonus('training_boost')) *
-        (mode.trainingMult || 1);
+        (mode.trainingMult || 1) *
+        endlessBonusMult;
       const training = store.applyDungeonTraining(trainingChance);
       allMsgs.push(...training.messages);
       const awakenChance =
         ((dungeon?.growthAwakenChance ?? 0.005) + store.getBlessingBonus('growth_awaken_boost')) *
-        (mode.awakenMult || 1);
+        (mode.awakenMult || 1) *
+        endlessBonusMult;
       const minGain = Math.round(((dungeon?.growthAwakenMin ?? 0.1) + (mode.awakenGainAdd || 0)) * 10) / 10;
       const maxGain = Math.round(((dungeon?.growthAwakenMax ?? 0.5) + (mode.awakenGainAdd || 0)) * 10) / 10;
       const awaken = store.applyDungeonGrowthAwaken(awakenChance, minGain, maxGain);
       allMsgs.push(...awaken.messages);
-      const clearStones =
-        Math.round((dungeon?.clearStarStones || 2) * (mode.stoneMult || 1)) + (mode.stoneBonus || 0);
-      store.addStarStones(clearStones);
-      allMsgs.push(`💠 ダンジョン踏破報酬：星屑の輝石×${clearStones} を獲得！`);
+      if (isFullClear) {
+        const clearStones =
+          Math.round((dungeon?.clearStarStones || 2) * (mode.stoneMult || 1)) + (mode.stoneBonus || 0);
+        store.addStarStones(clearStones);
+        allMsgs.push(`💠 ダンジョン踏破報酬：星屑の輝石×${clearStones} を獲得！`);
+      } else {
+        allMsgs.push(
+          `♾️ 無限回廊 第${this.run.floor}階層まで踏破（今回${this.run.clearedFloors}階層突破）！`
+        );
+      }
       allEvents.push(...training.trainingEvents, ...awaken.awakenEvents);
     }
 
@@ -482,6 +589,7 @@ export class DungeonController {
     // 未帰還アイテムの一部（半分）をロスト
     bag.gold = Math.floor(bag.gold * 0.5);
     bag.exp = Math.floor(bag.exp * 0.5);
+    bag.starStones = Math.floor((bag.starStones || 0) * 0.5);
     bag.weapons = bag.weapons.filter((_, idx) => idx % 2 === 0);
     for (const k of Object.keys(bag.items)) {
       bag.items[k] = Math.floor(bag.items[k] * 0.5);

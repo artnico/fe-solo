@@ -1167,7 +1167,10 @@ export const ARMORS = {
   leviathan_scale_coat: { id: 'leviathan_scale_coat', name: '竜宮の蒼鱗軽鎧', type: 'light_armor', hp: 32, mp: 10, def: 16, res: 16, eva: 14 },
   origin_god_plate: { id: 'origin_god_plate', name: '原初神の聖鎧', type: 'heavy_armor', hp: 78, mp: 16, def: 32, res: 26, eva: 4 },
   trial_valkyrie_armor: { id: 'trial_valkyrie_armor', name: '試練の聖戦鎧', type: 'heavy_armor', hp: 92, mp: 20, def: 38, res: 32, eva: 6 },
-  heroic_astral_mantle: { id: 'heroic_astral_mantle', name: '極限の星天衣', type: 'light_armor', hp: 64, mp: 28, def: 28, res: 30, eva: 24 }
+  heroic_astral_mantle: { id: 'heroic_astral_mantle', name: '極限の星天衣', type: 'light_armor', hp: 64, mp: 28, def: 28, res: 30, eva: 24 },
+  star_devourer_plate: { id: 'star_devourer_plate', name: '星喰竜の覇王鎧', type: 'heavy_armor', hp: 125, mp: 26, def: 48, res: 40, eva: 6 },
+  genesis_valkyrie_coat: { id: 'genesis_valkyrie_coat', name: '創世戦乙女の聖軽鎧', type: 'light_armor', hp: 86, mp: 36, def: 36, res: 38, eva: 28 },
+  chronos_eternity_robe: { id: 'chronos_eternity_robe', name: '時空熾天使の神法衣', type: 'robe', hp: 72, mp: 60, def: 28, res: 50, eva: 20 }
 };
 
 // アクセサリーテンプレートマスター
@@ -1192,7 +1195,9 @@ export const ACCESSORIES = {
   crimson_reverse_scale: { id: 'crimson_reverse_scale', name: '紅蓮竜の逆鱗', type: 'amulet', hp: 22, mp: 8, atk: 8, mag: 8, crit: 8, def: 4, res: 4 },
   void_emperor_ring: { id: 'void_emperor_ring', name: '虚無王の刻印環', type: 'ring', hp: 24, mp: 16, atk: 11, mag: 11, crit: 12, eva: 8, dropBonus: 18 },
   astral_sea_bracelet: { id: 'astral_sea_bracelet', name: '星海神の腕輪', type: 'bracelet', hp: 34, mp: 20, atk: 12, mag: 12, hit: 14, crit: 12, eva: 12, initiativeBonus: 20 },
-  heroic_sovereign_crest: { id: 'heroic_sovereign_crest', name: '英雄王の至宝環', type: 'ring', hp: 48, mp: 28, atk: 18, mag: 18, def: 12, res: 12, crit: 16, eva: 14, dropBonus: 30, initiativeBonus: 22 }
+  heroic_sovereign_crest: { id: 'heroic_sovereign_crest', name: '英雄王の至宝環', type: 'ring', hp: 48, mp: 28, atk: 18, mag: 18, def: 12, res: 12, crit: 16, eva: 14, dropBonus: 30, initiativeBonus: 22 },
+  eclipse_star_ring: { id: 'eclipse_star_ring', name: '蝕星の神環', type: 'ring', hp: 46, mp: 30, atk: 22, mag: 22, crit: 18, eva: 14, dropBonus: 25 },
+  omega_genesis_crown: { id: 'omega_genesis_crown', name: '終焉創世の冠', type: 'amulet', hp: 72, mp: 42, atk: 26, mag: 26, def: 18, res: 20, crit: 16, eva: 16, dropBonus: 35, initiativeBonus: 28 }
 };
 
 // 武器テンプレートマスター
@@ -1253,7 +1258,15 @@ export const WEAPONS = {
   dimension_bow: { id: 'dimension_bow', name: '次元穿ちの魔弓', type: 'bow', element: 'thunder', atk: 34, mag: 8, hit: 28, crit: 24 },
   genesis_judgement_blade: { id: 'genesis_judgement_blade', name: '創世の断罪剣', type: 'sword', element: 'thunder', atk: 46, mag: 18, hit: 22, crit: 24 },
   trial_excalibur: { id: 'trial_excalibur', name: '試練の聖剣カリバーン', type: 'sword', element: 'thunder', atk: 52, mag: 22, hit: 24, crit: 28 },
-  heroic_eternal_grimoire: { id: 'heroic_eternal_grimoire', name: '極限の星界聖典', type: 'tome', element: 'ice', atk: 0, mag: 54, hit: 26, crit: 22 }
+  heroic_eternal_grimoire: { id: 'heroic_eternal_grimoire', name: '極限の星界聖典', type: 'tome', element: 'ice', atk: 0, mag: 54, hit: 26, crit: 22 },
+  eclipse_halberd: { id: 'eclipse_halberd', name: '蝕月の神槍', type: 'lance', element: 'ice', atk: 58, mag: 12, hit: 22, crit: 24 },
+  nebula_codex: { id: 'nebula_codex', name: '星雲の禁書', type: 'tome', element: 'thunder', atk: 0, mag: 62, hit: 26, crit: 24 },
+  star_eater_greataxe: { id: 'star_eater_greataxe', name: '星喰いの覇斧', type: 'axe', element: 'lava', atk: 68, mag: 0, hit: 14, crit: 26 },
+  chronos_divine_staff: { id: 'chronos_divine_staff', name: '時空神の聖杖', type: 'staff', element: 'storm', atk: 12, mag: 64, hit: 30, crit: 20 },
+  genesis_kagura_katana: { id: 'genesis_kagura_katana', name: '神刀・創世天翔', type: 'katana', element: 'thunder', atk: 60, mag: 16, hit: 28, crit: 34 },
+  omega_eternity_blade: { id: 'omega_eternity_blade', name: '終焉の創世剣オメガ', type: 'sword', element: 'heatwave', atk: 66, mag: 28, hit: 28, crit: 30 },
+  abyssal_star_bow: { id: 'abyssal_star_bow', name: '無限星海の神弓', type: 'bow', element: 'storm', atk: 60, mag: 16, hit: 34, crit: 30 },
+  infinity_twin_daggers: { id: 'infinity_twin_daggers', name: '無限廻廊の双神剣', type: 'dagger', element: 'ice', atk: 55, mag: 12, hit: 34, crit: 34 }
 };
 
 // 特殊アイテム（転職の証など）
@@ -1723,6 +1736,77 @@ export const MONSTERS = {
     ]
   },
 
+  // ===== 転生前提エンドコンテンツ上位モンスター（6種） =====
+  eclipse_paladin: {
+    id: 'eclipse_paladin', name: '蝕月の聖騎士', element: 'ice', statusResist: 65,
+    level: 82, exp: 2200, gold: 2500,
+    stats: { hp: 720, mp: 60, str: 210, mag: 110, skl: 96, spd: 86, lck: 40, def: 145, res: 128, cha: 30 },
+    weaponType: 'lance', atk: 145, mag: 0, hitBonus: 20, penPct: 15, dmgRedPct: 12,
+    drops: [
+      { kind: 'weapon', id: 'eclipse_halberd', rate: 0.09, rarityBonus: 0.7 },
+      { kind: 'accessory', id: 'eclipse_star_ring', rate: 0.07, rarityBonus: 0.7 },
+      { kind: 'item', id: 'hero_crest', rate: 0.08 }
+    ]
+  },
+  nebula_archmage: {
+    id: 'nebula_archmage', name: '星雲の大魔導', element: 'thunder', statusResist: 70,
+    level: 85, exp: 2450, gold: 2800,
+    stats: { hp: 620, mp: 140, str: 90, mag: 230, skl: 102, spd: 92, lck: 44, def: 118, res: 156, cha: 36 },
+    weaponType: 'tome', atk: 0, mag: 155, hitBonus: 25, penPct: 18, dmgRedPct: 10,
+    drops: [
+      { kind: 'weapon', id: 'nebula_codex', rate: 0.09, rarityBonus: 0.7 },
+      { kind: 'armor', id: 'chronos_eternity_robe', rate: 0.08, rarityBonus: 0.65 },
+      { kind: 'item', id: 'hero_crest', rate: 0.085 }
+    ]
+  },
+  star_devourer: {
+    id: 'star_devourer', name: '星喰いの古竜', element: 'lava', statusResist: 75,
+    level: 88, exp: 2850, gold: 3300,
+    stats: { hp: 860, mp: 80, str: 240, mag: 160, skl: 94, spd: 82, lck: 42, def: 162, res: 142, cha: 34 },
+    weaponType: 'axe', atk: 168, mag: 0, hitBonus: 22, penPct: 20, dmgRedPct: 15,
+    drops: [
+      { kind: 'weapon', id: 'star_eater_greataxe', rate: 0.09, rarityBonus: 0.75 },
+      { kind: 'armor', id: 'star_devourer_plate', rate: 0.10, rarityBonus: 0.7 },
+      { kind: 'item', id: 'hero_crest', rate: 0.10 }
+    ]
+  },
+  chronos_seraph: {
+    id: 'chronos_seraph', name: '時空の熾天使', element: 'storm', statusResist: 80,
+    level: 112, exp: 4200, gold: 4800,
+    stats: { hp: 1050, mp: 160, str: 160, mag: 320, skl: 138, spd: 132, lck: 56, def: 185, res: 225, cha: 48 },
+    weaponType: 'staff', atk: 40, mag: 215, hitBonus: 45, penPct: 25, dmgRedPct: 20,
+    drops: [
+      { kind: 'weapon', id: 'chronos_divine_staff', rate: 0.10, rarityBonus: 0.8 },
+      { kind: 'armor', id: 'chronos_eternity_robe', rate: 0.11, rarityBonus: 0.75 },
+      { kind: 'weapon', id: 'abyssal_star_bow', rate: 0.08, rarityBonus: 0.8 },
+      { kind: 'item', id: 'hero_crest', rate: 0.12 }
+    ]
+  },
+  genesis_valkyrie: {
+    id: 'genesis_valkyrie', name: '創世の戦乙女', element: 'thunder', statusResist: 82,
+    level: 116, exp: 4600, gold: 5200,
+    stats: { hp: 1180, mp: 100, str: 335, mag: 180, skl: 146, spd: 138, lck: 58, def: 215, res: 195, cha: 46 },
+    weaponType: 'katana', atk: 228, mag: 0, hitBonus: 50, penPct: 28, dmgRedPct: 20,
+    drops: [
+      { kind: 'weapon', id: 'genesis_kagura_katana', rate: 0.10, rarityBonus: 0.8 },
+      { kind: 'armor', id: 'genesis_valkyrie_coat', rate: 0.11, rarityBonus: 0.75 },
+      { kind: 'weapon', id: 'infinity_twin_daggers', rate: 0.08, rarityBonus: 0.8 },
+      { kind: 'item', id: 'hero_crest', rate: 0.13 }
+    ]
+  },
+  omega_sovereign: {
+    id: 'omega_sovereign', name: '終焉の覇王龍', element: 'heatwave', statusResist: 88,
+    level: 120, exp: 5400, gold: 6200,
+    stats: { hp: 1420, mp: 140, str: 365, mag: 280, skl: 140, spd: 118, lck: 60, def: 245, res: 220, cha: 54 },
+    weaponType: 'sword', atk: 248, mag: 80, hitBonus: 48, penPct: 30, dmgRedPct: 25,
+    drops: [
+      { kind: 'weapon', id: 'omega_eternity_blade', rate: 0.09, rarityBonus: 0.85 },
+      { kind: 'armor', id: 'star_devourer_plate', rate: 0.11, rarityBonus: 0.8 },
+      { kind: 'accessory', id: 'omega_genesis_crown', rate: 0.07, rarityBonus: 0.85 },
+      { kind: 'item', id: 'hero_crest', rate: 0.15 }
+    ]
+  },
+
   // ===== インスタンスダンジョン追加固有モンスター（16種） =====
   mud_slime: {
     id: 'mud_slime', name: 'マッドスライム', element: 'earth',
@@ -2038,6 +2122,30 @@ export const AREAS = [
       ['origin_seraph', 'astral_valkyrie', 'elder_lich'],
       ['astral_valkyrie', 'origin_seraph', 'void_behemoth']
     ]
+  },
+  {
+    id: 'astral_horizon',
+    name: '星海の果て',
+    recommendedLv: 85,
+    rarityBonus: 2.0,
+    description: '無転生の限界を超えた者だけが踏み込める星々の墓場。転生や★強化装備の育成に挑む上位領域。',
+    encounters: [
+      ['eclipse_paladin', 'nebula_archmage'],
+      ['eclipse_paladin', 'star_devourer', 'nebula_archmage'],
+      ['star_devourer', 'eclipse_paladin', 'eclipse_paladin']
+    ]
+  },
+  {
+    id: 'eternity_abyss',
+    name: '終焉の創世域',
+    recommendedLv: 115,
+    rarityBonus: 2.35,
+    description: '複数回の転生と神話★装備を前提とした最終領域。創世級の武具と「英雄の証」が眠る。',
+    encounters: [
+      ['genesis_valkyrie', 'chronos_seraph'],
+      ['omega_sovereign', 'genesis_valkyrie', 'chronos_seraph'],
+      ['omega_sovereign', 'chronos_seraph', 'star_devourer']
+    ]
   }
 ];
 
@@ -2071,6 +2179,9 @@ export const AUTO_EXPLORE_MODES = [
     enemyAtkMult: 1,
     enemyDefMult: 1,
     enemySpdMult: 1,
+    enemyHitBonus: 0,
+    enemyPenPct: 0,
+    enemyDmgRedPct: 0,
     expMult: 1,
     goldMult: 1,
     rarityBonusAdd: 0,
@@ -2083,15 +2194,18 @@ export const AUTO_EXPLORE_MODES = [
     badge: '🔥激戦Ⅰ',
     costItemId: 'class_crest',
     costQty: 3,
-    enemyHpMult: 1.5,
-    enemyAtkMult: 1.25,
-    enemyDefMult: 1.2,
-    enemySpdMult: 1.05,
+    enemyHpMult: 1.6,
+    enemyAtkMult: 1.3,
+    enemyDefMult: 1.25,
+    enemySpdMult: 1.08,
+    enemyHitBonus: 8,
+    enemyPenPct: 5,
+    enemyDmgRedPct: 5,
     expMult: 1.5,
     goldMult: 1.5,
     rarityBonusAdd: 0.2,
     starStoneBonusChance: 0.005,
-    description: '恒久解放(転職の証×3)：敵HP1.5倍・攻1.25倍 / EXP・G 1.5倍 / レア+0.20 / 輝石率+0.5%'
+    description: '恒久解放(転職の証×3)：敵HP1.6倍・攻1.3倍・貫通5% / EXP・G 1.5倍 / レア+0.20 / 輝石率+0.5%'
   },
   {
     id: 'hard_2',
@@ -2099,15 +2213,18 @@ export const AUTO_EXPLORE_MODES = [
     badge: '🔥激戦Ⅱ',
     costItemId: 'class_crest',
     costQty: 10,
-    enemyHpMult: 2.1,
-    enemyAtkMult: 1.5,
-    enemyDefMult: 1.4,
-    enemySpdMult: 1.15,
+    enemyHpMult: 2.3,
+    enemyAtkMult: 1.6,
+    enemyDefMult: 1.45,
+    enemySpdMult: 1.18,
+    enemyHitBonus: 16,
+    enemyPenPct: 10,
+    enemyDmgRedPct: 10,
     expMult: 2.1,
     goldMult: 2.1,
     rarityBonusAdd: 0.4,
     starStoneBonusChance: 0.01,
-    description: '恒久解放(転職の証×10)：敵HP2.1倍・攻1.5倍 / EXP・G 2.1倍 / レア+0.40 / 輝石率+1.0%'
+    description: '恒久解放(転職の証×10)：敵HP2.3倍・攻1.6倍・貫通/軽減10% / EXP・G 2.1倍 / レア+0.40 / 輝石率+1.0%'
   },
   {
     id: 'hell_1',
@@ -2115,15 +2232,18 @@ export const AUTO_EXPLORE_MODES = [
     badge: '💀煉獄Ⅰ',
     costItemId: 'hero_crest',
     costQty: 3,
-    enemyHpMult: 3.0,
-    enemyAtkMult: 1.85,
-    enemyDefMult: 1.65,
-    enemySpdMult: 1.25,
+    enemyHpMult: 3.6,
+    enemyAtkMult: 2.1,
+    enemyDefMult: 1.8,
+    enemySpdMult: 1.3,
+    enemyHitBonus: 28,
+    enemyPenPct: 18,
+    enemyDmgRedPct: 15,
     expMult: 3.0,
     goldMult: 3.0,
     rarityBonusAdd: 0.65,
     starStoneBonusChance: 0.02,
-    description: '恒久解放(英雄の証×3)：敵HP3.0倍・攻1.85倍 / EXP・G 3.0倍 / レア+0.65 / 輝石率+2.0%'
+    description: '恒久解放(英雄の証×3)：敵HP3.6倍・攻2.1倍・命中+28・貫通18% / EXP・G 3.0倍 / レア+0.65 / 輝石率+2.0%'
   },
   {
     id: 'hell_2',
@@ -2131,15 +2251,18 @@ export const AUTO_EXPLORE_MODES = [
     badge: '☠️煉獄Ⅱ',
     costItemId: 'hero_crest',
     costQty: 10,
-    enemyHpMult: 4.4,
-    enemyAtkMult: 2.3,
-    enemyDefMult: 1.95,
-    enemySpdMult: 1.35,
+    enemyHpMult: 5.8,
+    enemyAtkMult: 2.75,
+    enemyDefMult: 2.25,
+    enemySpdMult: 1.45,
+    enemyHitBonus: 42,
+    enemyPenPct: 26,
+    enemyDmgRedPct: 22,
     expMult: 4.5,
     goldMult: 4.5,
     rarityBonusAdd: 0.95,
     starStoneBonusChance: 0.035,
-    description: '恒久解放(英雄の証×10)：敵HP4.4倍・攻2.3倍 / EXP・G 4.5倍 / レア+0.95 / 輝石率+3.5%'
+    description: '恒久解放(英雄の証×10)：敵HP5.8倍・攻2.75倍・命中+42・貫通26%・軽減22% / EXP・G 4.5倍 / レア+0.95 / 輝石率+3.5%'
   },
   {
     id: 'abyss',
@@ -2147,15 +2270,18 @@ export const AUTO_EXPLORE_MODES = [
     badge: '🌌神域',
     costItemId: 'hero_crest',
     costQty: 25,
-    enemyHpMult: 6.5,
-    enemyAtkMult: 2.9,
-    enemyDefMult: 2.3,
-    enemySpdMult: 1.5,
-    expMult: 7.0,
-    goldMult: 7.0,
+    enemyHpMult: 9.5,
+    enemyAtkMult: 3.6,
+    enemyDefMult: 2.8,
+    enemySpdMult: 1.65,
+    enemyHitBonus: 60,
+    enemyPenPct: 35,
+    enemyDmgRedPct: 30,
+    expMult: 8.0,
+    goldMult: 8.0,
     rarityBonusAdd: 1.3,
     starStoneBonusChance: 0.05,
-    description: '恒久解放(英雄の証×25)：敵HP6.5倍・攻2.9倍 / EXP・G 7.0倍 / レア+1.30 / 輝石率+5.0%'
+    description: '恒久解放(英雄の証×25)：敵HP9.5倍・攻3.6倍・命中+60・貫通35%・軽減30% / EXP・G 8.0倍 / レア+1.30 / 輝石率+5.0%'
   }
 ];
 
@@ -2171,6 +2297,9 @@ export const DUNGEON_MODES = {
     enemyAtkMult: 1,
     enemyDefMult: 1,
     enemySpdMult: 1,
+    enemyHitBonus: 0,
+    enemyPenPct: 0,
+    enemyDmgRedPct: 0,
     expMult: 1,
     goldMult: 1,
     stoneMult: 1,
@@ -2193,6 +2322,9 @@ export const DUNGEON_MODES = {
     enemyAtkMult: 1.3,
     enemyDefMult: 1.25,
     enemySpdMult: 1.08,
+    enemyHitBonus: 10,
+    enemyPenPct: 5,
+    enemyDmgRedPct: 5,
     expMult: 1.6,
     goldMult: 1.6,
     stoneMult: 1.4,
@@ -2215,6 +2347,9 @@ export const DUNGEON_MODES = {
     enemyAtkMult: 1.55,
     enemyDefMult: 1.45,
     enemySpdMult: 1.15,
+    enemyHitBonus: 18,
+    enemyPenPct: 12,
+    enemyDmgRedPct: 10,
     expMult: 2.3,
     goldMult: 2.3,
     stoneMult: 1.8,
@@ -2233,10 +2368,13 @@ export const DUNGEON_MODES = {
     badge: '💀極限Ⅰ',
     costItemId: 'hero_crest',
     costQty: 1,
-    enemyHpMult: 3.0,
-    enemyAtkMult: 1.85,
-    enemyDefMult: 1.7,
-    enemySpdMult: 1.25,
+    enemyHpMult: 3.4,
+    enemyAtkMult: 2.05,
+    enemyDefMult: 1.85,
+    enemySpdMult: 1.3,
+    enemyHitBonus: 30,
+    enemyPenPct: 20,
+    enemyDmgRedPct: 16,
     expMult: 3.2,
     goldMult: 3.2,
     stoneMult: 2.2,
@@ -2247,7 +2385,7 @@ export const DUNGEON_MODES = {
     awakenMult: 2.0,
     awakenGainAdd: 0.2,
     bossExtraMonsterId: 'heroic_phantom',
-    description: '英雄の証×1消費：超強敵(HP3.0倍/攻1.85倍) / EXP・G3.2倍 / 輝石2.2倍+3 / レア+0.75 / 「英雄の幻影」乱入＆限定使い魔'
+    description: '英雄の証×1消費：超強敵(HP3.4倍/攻2.05倍/貫通20%) / EXP・G3.2倍 / 輝石2.2倍+3 / レア+0.75 / 「英雄の幻影」乱入＆限定使い魔'
   },
   heroic2: {
     id: 'heroic2',
@@ -2255,10 +2393,13 @@ export const DUNGEON_MODES = {
     badge: '☠️極限Ⅱ',
     costItemId: 'hero_crest',
     costQty: 3,
-    enemyHpMult: 4.5,
-    enemyAtkMult: 2.3,
-    enemyDefMult: 2.0,
-    enemySpdMult: 1.35,
+    enemyHpMult: 5.5,
+    enemyAtkMult: 2.65,
+    enemyDefMult: 2.3,
+    enemySpdMult: 1.45,
+    enemyHitBonus: 48,
+    enemyPenPct: 30,
+    enemyDmgRedPct: 24,
     expMult: 5.0,
     goldMult: 5.0,
     stoneMult: 3.0,
@@ -2269,7 +2410,7 @@ export const DUNGEON_MODES = {
     awakenMult: 2.5,
     awakenGainAdd: 0.3,
     bossExtraMonsterId: 'heroic_phantom',
-    description: '英雄の証×3消費：絶望級(HP4.5倍/攻2.3倍) / EXP・G5.0倍 / 輝石3倍+6 / レア+1.10 / 「英雄の幻影」乱入＆限定使い魔'
+    description: '英雄の証×3消費：絶望級(HP5.5倍/攻2.65倍/貫通30%/軽減24%) / EXP・G5.0倍 / 輝石3倍+6 / レア+1.10 / 「英雄の幻影」乱入＆限定使い魔'
   }
 };
 
@@ -2510,6 +2651,96 @@ export const DUNGEONS = [
     exclusiveLootIds: ['genesis_judgement_blade', 'origin_lance', 'astral_katana', 'chronos_dagger', 'origin_staff'],
     familiarPool: ['valkyrie_drake', 'yggdrasil_sprout', 'minerva_owl'],
     familiarDropRate: 0.16
+  },
+  {
+    id: 'endless_abyss',
+    sourceAreaId: 'origin_throne',
+    isEndless: true,
+    alwaysUnlocked: true,
+    name: '♾️ 無限の深淵回廊',
+    recommendedLv: 80,
+    totalFloors: null,
+    stepsPerFloor: 5,
+    rarityBonus: 1.8,
+    trainingChance: 0.02,
+    growthAwakenChance: 0.02,
+    growthAwakenMin: 0.5,
+    growthAwakenMax: 1.0,
+    clearStarStones: 5,
+    rareEnemyId: 'astral_mirage_dragon',
+    rareEnemyChance: 0.07,
+    description: '階層を降りるごとに敵のHP・攻防・貫通・命中が青天井に強化される無限迷宮。5階層ごとにチェックポイント解放＆限定使い魔「永劫竜ウロボロス」のチャンス！',
+    normalEncounters: [
+      ['astral_valkyrie', 'origin_seraph'],
+      ['eclipse_paladin', 'nebula_archmage']
+    ],
+    eliteEncounters: [
+      ['star_devourer', 'eclipse_paladin'],
+      ['chronos_seraph', 'nebula_archmage']
+    ],
+    bossEncounter: ['origin_god', 'eclipse_paladin', 'nebula_archmage'],
+    endlessTiers: [
+      {
+        minFloor: 1,
+        normal: [
+          ['astral_valkyrie', 'origin_seraph'],
+          ['eclipse_paladin', 'astral_valkyrie'],
+          ['nebula_archmage', 'origin_seraph']
+        ],
+        elite: [
+          ['eclipse_paladin', 'nebula_archmage', 'astral_arbiter'],
+          ['star_devourer', 'eclipse_paladin']
+        ],
+        bosses: [
+          ['void_emperor', 'eclipse_paladin', 'nebula_archmage'],
+          ['origin_god', 'star_devourer', 'nebula_archmage']
+        ]
+      },
+      {
+        minFloor: 6,
+        normal: [
+          ['eclipse_paladin', 'nebula_archmage'],
+          ['star_devourer', 'eclipse_paladin'],
+          ['chronos_seraph', 'nebula_archmage']
+        ],
+        elite: [
+          ['star_devourer', 'chronos_seraph', 'eclipse_paladin'],
+          ['genesis_valkyrie', 'nebula_archmage']
+        ],
+        bosses: [
+          ['origin_god', 'genesis_valkyrie', 'chronos_seraph'],
+          ['omega_sovereign', 'star_devourer', 'nebula_archmage']
+        ]
+      },
+      {
+        minFloor: 11,
+        normal: [
+          ['genesis_valkyrie', 'chronos_seraph'],
+          ['omega_sovereign', 'star_devourer'],
+          ['genesis_valkyrie', 'eclipse_paladin', 'chronos_seraph']
+        ],
+        elite: [
+          ['omega_sovereign', 'genesis_valkyrie', 'chronos_seraph'],
+          ['omega_sovereign', 'star_devourer', 'chronos_seraph']
+        ],
+        bosses: [
+          ['omega_sovereign', 'genesis_valkyrie', 'chronos_seraph'],
+          ['origin_god', 'omega_sovereign', 'genesis_valkyrie']
+        ]
+      }
+    ],
+    exclusiveLootIds: [
+      'omega_eternity_blade',
+      'genesis_kagura_katana',
+      'star_eater_greataxe',
+      'eclipse_halberd',
+      'nebula_codex',
+      'chronos_divine_staff',
+      'abyssal_star_bow',
+      'infinity_twin_daggers'
+    ],
+    familiarPool: ['eternity_ouroboros', 'astral_mirage_drake', 'valkyrie_drake'],
+    familiarDropRate: 0.08
   }
 ];
 
@@ -2653,6 +2884,17 @@ export const FAMILIARS = {
     skillChanceBonus: 20,
     combatBonus: { atk: 32, mag: 32, crit: 16, followUp: 18, physPen: 18, magPen: 18, dropBonus: 25 },
     description: '【極限ダンジョン限定】英雄の幻影から極稀に誕生。全基礎ステ成長率+8〜10%、物魔攻+32、会心+16%、追撃+18%、物魔貫通+18%、泥+25%、スキル+20%。'
+  },
+  eternity_ouroboros: {
+    id: 'eternity_ouroboros',
+    name: '永劫竜ウロボロス',
+    type: 'dragon',
+    rarity: 'mythic',
+    element: 'heatwave',
+    growthBonus: { hp: 12, mp: 10, str: 12, mag: 12, skl: 10, spd: 10, lck: 10, def: 10, res: 10, cha: 10 },
+    skillChanceBonus: 18,
+    combatBonus: { hp: 120, mp: 45, atk: 32, mag: 32, def: 22, res: 22, physDmgRed: 10, magDmgRed: 10, dropBonus: 30 },
+    description: '【無限の深淵回廊限定】深層を統べる永劫竜。全能力成長率+10〜12%、HP+120/MP+45、攻+32/防+22、物魔軽減+10%、泥+30%、スキル+18%。'
   }
 };
 

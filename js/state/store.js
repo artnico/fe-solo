@@ -126,6 +126,7 @@ function createInitialState() {
       totalKills: 0,
       areaClears: {},
       dungeonClears: {},
+      endlessBestFloor: 0,
       reclassCount: 0
     },
     quests: {
@@ -224,6 +225,7 @@ function migrateState(parsed) {
   if (!parsed.blessings) parsed.blessings = {};
   if (!parsed.stats.areaClears) parsed.stats.areaClears = {};
   if (!parsed.stats.dungeonClears) parsed.stats.dungeonClears = {};
+  if (parsed.stats.endlessBestFloor === undefined) parsed.stats.endlessBestFloor = 0;
   if (parsed.stats.reclassCount === undefined) parsed.stats.reclassCount = 0;
   if (!parsed.quests || !Array.isArray(parsed.quests.completed)) {
     parsed.quests = { completed: [] };
@@ -882,6 +884,17 @@ class GameStore {
     this.save();
   }
 
+  recordEndlessFloor(floor) {
+    if (!this.state.stats) this.state.stats = {};
+    const prev = this.state.stats.endlessBestFloor || 0;
+    const isNewRecord = floor > prev;
+    if (isNewRecord) {
+      this.state.stats.endlessBestFloor = floor;
+      this.save();
+    }
+    return { isNewRecord, bestFloor: Math.max(prev, floor) };
+  }
+
   isQuestUnlocked(quest) {
     if (!quest) return false;
     if (!quest.prevQuestId) return true;
@@ -1073,6 +1086,8 @@ class GameStore {
   }
 
   isDungeonDiscovered(dungeonId) {
+    const def = DUNGEONS.find(d => d.id === dungeonId);
+    if (def?.alwaysUnlocked) return true;
     return Array.isArray(this.state.discoveredDungeons)
       && this.state.discoveredDungeons.includes(dungeonId);
   }
